@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test → Google Form</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234338ca'/%3E%3Cpath d='M7 12.5l3 3 7-7' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M7 3.5h7l5 5V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 3.5v5h5M9 13h7M9 17h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Test <span class="arrow">→</span> Google Form</h1>
+        <p>Metni yapıştır, puanlı quiz olarak yayınla.</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost-btn" id="promptBtn" type="button">NotebookLM promptu</button>
+      <button class="ghost-btn" id="formatBtn" type="button">Format rehberi</button>
+      <button class="auth-chip" id="authBtn" type="button">
+        <span class="dot"></span>
+        <span id="authLabel">Google bağlan</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel input-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="step">1</span>
+          <h2>Test metni</h2>
+        </div>
+        <button class="ghost-btn small" id="sampleBtn" type="button">Örnek doldur</button>
+      </div>
+
+      <textarea id="raw" spellcheck="false" placeholder="Başlık: 6. Sınıf Matematik Testi&#10;&#10;1. 12 x 8 işleminin sonucu kaçtır?&#10;A) 86&#10;B) 96&#10;C) 104&#10;D) 108&#10;Cevap: B&#10;Puan: 10"></textarea>
+
+      <div class="input-foot">
+        <label class="field inline">
+          <span>Varsayılan puan</span>
+          <input type="number" id="defaultPoints" value="10" min="1" step="1">
+        </label>
+        <div class="input-actions">
+          <button class="ghost-btn" id="formatTextBtn" type="button"
+            title="Numarasız ve dağınık metni standart biçime çevirir">
+            Otomatik formatla
+          </button>
+          <button class="primary-btn" id="parseBtn" type="button">
+            Ayrıştır <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+      <p class="hint">
+        <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ile de ayrıştırabilirsin. ·
+        <button class="link-btn" id="promptBtnHint" type="button">NotebookLM promptu</button> ·
+        <button class="link-btn" id="formatBtnHint" type="button">Format rehberi</button>
+      </p>
+
+      <div id="parseErrors" class="alert error hidden" role="alert"></div>
+    </section>
+
+    <section class="panel preview-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="step">2</span>
+          <h2>Kontrol et ve oluştur</h2>
+        </div>
+        <div class="totals" id="totals"></div>
+      </div>
+
+      <div id="emptyState" class="empty">
+        <div class="empty-art" aria-hidden="true">
+          <span class="line w80"></span>
+          <span class="line w60"></span>
+          <span class="pill"></span>
+          <span class="line w70"></span>
+          <span class="line w40"></span>
+        </div>
+        <h3>Form burada şekillenecek</h3>
+        <p>Soldaki alana testini yapıştır, <strong>Ayrıştır</strong>'a bas. Sorular düzenlenebilir kartlar hâlinde burada görünecek; ardından tek tıkla Google Form oluşturacaksın.</p>
+        <div class="empty-tags">
+          <span>Quiz modu</span><span>Cevap anahtarı</span><span>Otomatik puan</span>
+        </div>
+      </div>
+
+      <div id="preview" class="hidden">
+        <div class="form-meta">
+          <label class="field">
+            <span>Form başlığı</span>
+            <input type="text" id="formTitle" maxlength="500" placeholder="Test başlığı">
+          </label>
+          <label class="field">
+            <span>Açıklama</span>
+            <textarea id="formDesc" rows="2" maxlength="4000" placeholder="Katılımcılara gösterilecek açıklama (opsiyonel)"></textarea>
+          </label>
+        </div>
+
+        <div id="warnings" class="alert warn hidden"></div>
+        <div id="previewErrors" class="alert error hidden" role="alert"></div>
+
+        <div id="questions" class="q-list"></div>
+
+        <div class="create-bar">
+          <label class="check">
+            <input type="checkbox" id="publicLink" checked>
+            <span>Linke sahip olan herkes doldurabilsin</span>
+          </label>
+          <button class="primary-btn big" id="createBtn" type="button">Google Form Oluştur</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Format rehberi -->
+  <div class="modal hidden" id="formatModal" role="dialog" aria-modal="true" aria-labelledby="formatTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="formatTitle">Metin formatı</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-lead">Soruları numarayla başlatabilir ya da aralarında boş satır bırakarak numarasız yazabilirsin. Dağınık metni <strong>Otomatik formatla</strong> düğmesi toparlar.</p>
+
+      <pre class="code-block">Başlık: 6. Sınıf Matematik Testi
+Açıklama: 1. dönem tekrar testi
+
+1. 12 x 8 işleminin sonucu kaçtır?
+A) 86
+B) 96
+C) 104
+D) 108
+Cevap: B
+Puan: 10
+Açıklama: 12 x 8 = 96
+
+2. Aşağıdakilerden hangileri noktalama işaretidir?
+A) Virgül
+B) Kitap
+C) Nokta
+D) Kalem
+Cevap: A, C</pre>
+
+      <div class="format-grid">
+        <div>
+          <h4>Kabul edilen yazımlar</h4>
+          <ul class="tick-list">
+            <li><code>1.</code> <code>1)</code> <code>Soru 1:</code></li>
+            <li><code>A)</code> <code>B.</code> <code>(C)</code> <code>D -</code></li>
+            <li><code>Cevap: B</code> · çoklu: <code>Cevap: A, C</code></li>
+            <li><code>Puan: 5</code> · pozitif tam sayı, yoksa varsayılan puan</li>
+            <li><code>Açıklama: …</code> · doğru/yanlış geri bildirimi</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Notlar</h4>
+          <ul class="tick-list">
+            <li>Şık harfleri büyük/küçük fark etmez.</li>
+            <li>Numarasız yazacaksan sorular arasına boş satır koy.</li>
+            <li>Tek satıra sıkışmış metinler otomatik satırlara bölünür.</li>
+            <li>Markdown kalın yazım (<code>**Cevap:**</code>) temizlenir.</li>
+            <li>İlk satır başlık sayılır; <code>Başlık:</code> ile de verilebilir.</li>
+            <li>Çoklu cevapta form otomatik "onay kutuları" sorusuna dönüşür.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close>Kapat</button>
+        <button class="primary-btn" type="button" id="formatSampleBtn">Örnek metni yükle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NotebookLM promptu -->
+  <div class="modal hidden" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+    <div class="modal-card prompt-card">
+      <div class="modal-head">
+        <h2 id="promptTitle">NotebookLM promptu</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-lead">NotebookLM'de özel talimat alanına veya sohbetin başına bu metni yapıştır. Çıktı doğrudan bu uygulamanın beklediği biçimde gelir.</p>
+
+      <pre class="code-block prompt-block" id="notebookPrompt">Görev: Yalnızca yüklediğim kaynaklara dayanarak, aşağıdaki katı biçimde çoktan seçmeli test soruları üret.
+
+ÇIKTI KURALLARI:
+1. Sohbet girişi, kapanış, özet, madde listesi, tablo veya kod bloğu YAZMA. Yalnızca soruları ver.
+2. Her soru "1." ile başlasın; numaralar art arda devam etsin (1., 2., 3. ...).
+3. Her soruda tam olarak 4 seçenek olsun. Her seçenek AYRI SATIRDA ve "A) ", "B) ", "C) ", "D) " biçiminde başlasın. Seçenekleri asla yan yana, aynı satırda veya tablo içinde verme.
+4. Her sorunun altına "Cevap: &lt;harf&gt;" yaz. Tek doğru cevap kullan.
+5. Her sorunun altına "Puan: 10" yaz. Puan sadece tam sayı olsun.
+6. Her sorunun altına TEK SATIRLIK "Açıklama: ..." yaz. Açıklamayı alt satıra bölme; kaynak atfını aynı satırda [1] gibi belirt.
+7. Soru metnini tek satırda yaz; alt satıra bölme.
+8. Soruların arasına bir boş satır koy.
+9. Markdown kullanma: **, ##, -, •, tablo ve kod bloğu yok.
+10. Ters bölü (\) kullanma; "1\." değil "1." yaz.
+11. Noktalama işaretinden önce boşluk bırakma.
+12. Yalnızca kaynaklardaki bilgileri kullan; kaynakta olmayan bilgi uydurma.
+
+İsteğe bağlı olarak en üste şu iki satırı ekle:
+Başlık: &lt;kısa test başlığı&gt;
+Açıklama: &lt;tek satırlık test açıklaması&gt;
+
+ŞABLON:
+1. &lt;soru metni&gt;
+A) &lt;seçenek&gt;
+B) &lt;seçenek&gt;
+C) &lt;seçenek&gt;
+D) &lt;seçenek&gt;
+Cevap: &lt;A/B/C/D&gt;
+Puan: 10
+Açıklama: &lt;kısa açıklama&gt;
+
+2. &lt;soru metni&gt;
+A) &lt;seçenek&gt;
+B) &lt;seçenek&gt;
+C) &lt;seçenek&gt;
+D) &lt;seçenek&gt;
+Cevap: &lt;A/B/C/D&gt;
+Puan: 10
+Açıklama: &lt;kısa açıklama&gt;
+
+Şimdi &lt;konu&gt; hakkında &lt;N&gt; soru üret.</pre>
+
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close>Kapat</button>
+        <button class="primary-btn" type="button" id="copyPromptBtn">Promptu kopyala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kurulum -->
+  <div class="modal hidden" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="setupTitle">Google bağlantısı kurulumu</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-lead">Bu adımlar <strong>bir kez</strong> yapılır. Formlar kendi Google hesabında oluşur; test içeriği yalnızca Google Forms'a gönderilir.</p>
+
+      <ol class="steps">
+        <li>
+          <div><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a>'da yeni bir proje oluştur.</div>
+        </li>
+        <li>
+          <div>
+            Şu iki API'yi etkinleştir:
+            <a href="https://console.cloud.google.com/apis/library/forms.googleapis.com" target="_blank" rel="noopener">Google Forms API</a> ve
+            <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>.
+          </div>
+        </li>
+        <li>
+          <div>
+            <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth consent screen</a>'i doldur
+            (External seç, uygulama adı yeterli; test kullanıcısı olarak kendi e-postanı ekle).
+          </div>
+        </li>
+        <li>
+          <div>
+            <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> →
+            <em>Create credentials</em> → <em>OAuth client ID</em> → uygulama türü <strong>Desktop app</strong> → JSON'u indir.
+          </div>
+        </li>
+        <li>
+          <div>İndirdiğin JSON dosyasını aşağıya yükle.</div>
+        </li>
+      </ol>
+
+      <label class="dropzone" id="dropzone" for="credFile">
+        <input type="file" id="credFile" accept=".json,application/json">
+        <span class="drop-icon">↑</span>
+        <span class="drop-title"><strong>credentials.json</strong> dosyasını seç</span>
+        <span class="drop-sub">veya buraya sürükle bırak</span>
+      </label>
+      <div id="setupStatus" class="setup-status hidden"></div>
+
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close>Sonra</button>
+        <button class="primary-btn" type="button" id="setupConnect" disabled>Google'a bağlan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sonuç -->
+  <div class="modal hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card result-card">
+      <div class="result-icon" aria-hidden="true">✓</div>
+      <h2 id="resultTitle">Form hazır</h2>
+      <p class="modal-lead">Quiz modu, cevap anahtarı ve puanlar ayarlandı. Linki paylaşabilirsin.</p>
+
+      <div class="link-box">
+        <label for="responderLink">Doldurma linki</label>
+        <div class="link-row">
+          <input type="text" id="responderLink" readonly>
+          <button class="ghost-btn small" type="button" data-copy="responderLink">Kopyala</button>
+        </div>
+      </div>
+      <div class="link-box">
+        <label for="editLink">Düzenleme linki</label>
+        <div class="link-row">
+          <input type="text" id="editLink" readonly>
+          <button class="ghost-btn small" type="button" data-copy="editLink">Kopyala</button>
+        </div>
+      </div>
+
+      <div id="resultWarning" class="alert warn hidden"></div>
+
+      <div class="modal-actions">
+        <a class="ghost-btn" id="openEdit" href="#" target="_blank" rel="noopener">Formu düzenle</a>
+        <a class="primary-btn" id="openForm" href="#" target="_blank" rel="noopener">Formu aç</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Google kimlik bilgileri — asla commit etme
+credentials.json
+token.json
+client_secret*.json
+
+.env
+.pytest_cache/
+.idea/
+.vscode/
