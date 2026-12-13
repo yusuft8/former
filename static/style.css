@@ -1141,3 +1141,77 @@ kbd {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Eklenenler: geçmiş, ayarlar, kısa cevap, bildirim düğmesi ---------- */
+
+.head-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.create-options { display: flex; flex-direction: column; gap: 6px; }
+
+.answers { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.answers > span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.answers small { font-weight: 400; }
+.q-answers {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  background: var(--ok-soft);
+}
+.q-answers:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.ai-hint { margin: 8px 0 0; }
+
+.toast { display: flex; align-items: center; gap: 12px; }
+.toast-action {
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+.toast-action:hover { text-decoration: underline; }
+
+.history-list { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow: auto; }
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.history-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.history-main strong { overflow-wrap: anywhere; }
+.history-main .hint { margin: 0; }
+.history-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+#settingsModal h4 { margin: 4px 0 6px; font-size: 14px; }
+#settingsModal .field input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+/* Apps Script (mobil) sürümünde masaüstüne özgü öğeler gizlenir. */
+.is-appsscript .desktop-only { display: none !important; }
+
+@media (max-width: 720px) {
+  .head-actions { justify-content: flex-start; }
+  .panel-head { flex-wrap: wrap; }
+  .topbar-actions #historyBtn { display: inline-flex; }
+  .history-actions { width: 100%; }
+  .history-actions .ghost-btn { flex: 1; }
+  /* Dokunmatik ekranda en az 44px hedef */
+  .ghost-btn, .primary-btn, .icon-btn, .link-btn { min-height: 40px; }
+  .toast-action { min-height: 40px; padding: 4px 8px; }
+}

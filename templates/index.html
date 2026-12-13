@@ -22,9 +22,11 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <button class="ghost-btn" id="historyBtn" type="button">Formlarım</button>
       <button class="ghost-btn" id="promptBtn" type="button">NotebookLM promptu</button>
       <button class="ghost-btn" id="formatBtn" type="button">Format rehberi</button>
-      <button class="auth-chip" id="authBtn" type="button">
+      <button class="ghost-btn desktop-only" id="settingsBtn" type="button" aria-label="Ayarlar">Ayarlar</button>
+      <button class="auth-chip desktop-only" id="authBtn" type="button">
         <span class="dot"></span>
         <span id="authLabel">Google bağlan</span>
       </button>
@@ -38,7 +40,13 @@
           <span class="step">1</span>
           <h2>Test metni</h2>
         </div>
-        <button class="ghost-btn small" id="sampleBtn" type="button">Örnek doldur</button>
+        <div class="head-actions">
+          <button class="ghost-btn small" id="importBtn" type="button"
+            title="Word (.docx) ya da metin (.txt) dosyasından aktar">Dosya aç</button>
+          <input type="file" id="importFile" accept=".docx,.txt" hidden>
+          <button class="ghost-btn small" id="sampleBtn" type="button">Örnek doldur</button>
+          <button class="ghost-btn small" id="clearDraftBtn" type="button" title="Metni ve soruları temizle">Temizle</button>
+        </div>
       </div>
 
       <textarea id="raw" spellcheck="false" placeholder="Başlık: 6. Sınıf Matematik Testi&#10;&#10;1. 12 x 8 işleminin sonucu kaçtır?&#10;A) 86&#10;B) 96&#10;C) 104&#10;D) 108&#10;Cevap: B&#10;Puan: 10"></textarea>
@@ -49,6 +57,10 @@
           <input type="number" id="defaultPoints" value="10" min="1" step="1">
         </label>
         <div class="input-actions">
+          <button class="ghost-btn hidden" id="aiFormatBtn" type="button"
+            title="Çok dağınık metni yapay zekâ ile standart biçime çevirir">
+            Yapay zekâ ile düzenle
+          </button>
           <button class="ghost-btn" id="formatTextBtn" type="button"
             title="Numarasız ve dağınık metni standart biçime çevirir">
             Otomatik formatla
@@ -59,7 +71,7 @@
         </div>
       </div>
       <p class="hint">
-        <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ile de ayrıştırabilirsin. ·
+        <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ile de ayrıştırabilirsin. Word dosyasını bu alana sürükleyebilirsin. ·
         <button class="link-btn" id="promptBtnHint" type="button">NotebookLM promptu</button> ·
         <button class="link-btn" id="formatBtnHint" type="button">Format rehberi</button>
       </p>
@@ -109,10 +121,16 @@
         <div id="questions" class="q-list"></div>
 
         <div class="create-bar">
-          <label class="check">
-            <input type="checkbox" id="publicLink" checked>
-            <span>Linke sahip olan herkes doldurabilsin</span>
-          </label>
+          <div class="create-options">
+            <label class="check desktop-only">
+              <input type="checkbox" id="publicLink" checked>
+              <span>Linke sahip olan herkes doldurabilsin</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="shuffleOptions">
+              <span id="shuffleLabel">Şıkları her öğrenciye karışık sırayla göster</span>
+            </label>
+          </div>
           <button class="primary-btn big" id="createBtn" type="button">Google Form Oluştur</button>
         </div>
       </div>
@@ -145,7 +163,13 @@ A) Virgül
 B) Kitap
 C) Nokta
 D) Kalem
-Cevap: A, C</pre>
+Cevap: A, C
+
+3. Türkiye'nin başkenti neresidir?
+Cevap: Ankara | ankara
+
+4. Su 100 °C'de kaynar.
+Cevap: Doğru</pre>
 
       <div class="format-grid">
         <div>
@@ -154,6 +178,8 @@ Cevap: A, C</pre>
             <li><code>1.</code> <code>1)</code> <code>Soru 1:</code></li>
             <li><code>A)</code> <code>B.</code> <code>(C)</code> <code>D -</code></li>
             <li><code>Cevap: B</code> · çoklu: <code>Cevap: A, C</code></li>
+            <li>Kısa cevap: şıksız soru + <code>Cevap: Ankara | ankara</code></li>
+            <li>Doğru/Yanlış: şıksız soru + <code>Cevap: Doğru</code></li>
             <li><code>Puan: 5</code> · pozitif tam sayı, yoksa varsayılan puan</li>
             <li><code>Açıklama: …</code> · doğru/yanlış geri bildirimi</li>
           </ul>
@@ -167,6 +193,8 @@ Cevap: A, C</pre>
             <li>Markdown kalın yazım (<code>**Cevap:**</code>) temizlenir.</li>
             <li>İlk satır başlık sayılır; <code>Başlık:</code> ile de verilebilir.</li>
             <li>Çoklu cevapta form otomatik "onay kutuları" sorusuna dönüşür.</li>
+            <li>Kısa cevapta <code>|</code> ile birden fazla kabul edilen cevap yazılabilir.</li>
+            <li>Word (.docx) dosyası <strong>Dosya aç</strong> ile aktarılabilir; görseller aktarılmaz.</li>
           </ul>
         </div>
       </div>
@@ -313,6 +341,46 @@ Açıklama: &lt;kısa açıklama&gt;
       <div class="modal-actions">
         <a class="ghost-btn" id="openEdit" href="#" target="_blank" rel="noopener">Formu düzenle</a>
         <a class="primary-btn" id="openForm" href="#" target="_blank" rel="noopener">Formu aç</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formlarım -->
+  <div class="modal hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="historyTitle">Formlarım</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-lead">Bu uygulamayla oluşturduğun formlar. Öğrenci yanıtlarını ve puanları buradan indirebilirsin.</p>
+      <div id="historyList" class="history-list"></div>
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close>Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ayarlar -->
+  <div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Ayarlar</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <h4>Yapay zekâ ile düzenleme (isteğe bağlı)</h4>
+      <p class="modal-lead">
+        Çok dağınık metinleri Claude ile standart biçime çevirmek için bir Anthropic API anahtarı gir.
+        Anahtar yalnızca bu bilgisayarda saklanır; metin düzenleme sırasında Anthropic'e gönderilir.
+        Anahtar almak için: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.
+      </p>
+      <label class="field">
+        <span>Anthropic API anahtarı</span>
+        <input type="password" id="aiKeyInput" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      </label>
+      <div id="aiKeyStatus" class="setup-status"></div>
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" id="aiKeyClear">Anahtarı sil</button>
+        <button class="primary-btn" type="button" id="aiKeySave">Kaydet</button>
       </div>
     </div>
   </div>

@@ -1,5 +1,11 @@
 "use strict";
 
+// Aynı arayüz iki yerde çalışır: yerel Flask uygulaması (tarayıcı ya da Windows
+// penceresi) ve Google Apps Script mobil web uygulaması. Apps Script'te
+// window.formerApi, /api/... isteklerini sunucu fonksiyonlarına yönlendirir.
+const IS_APPS_SCRIPT = window.FORMER_PLATFORM === "appsscript";
+const DRAFT_KEY = "former-taslak-v1";
+
 const state = {
   title: "",
   description: "",
@@ -7,6 +13,9 @@ const state = {
   defaultPoints: 10,
   hasCredentials: false,
   authorized: false,
+  authPending: false,
+  aiAvailable: false,
+  canReadResponses: false,
   warnings: [],
 };
 
@@ -35,6 +44,8 @@ class ApiError extends Error {
 }
 
 async function api(path, options = {}) {
+  if (window.formerApi) return window.formerApi(path, options);
+
   const response = await fetch(path, {
     headers: options.body ? { "Content-Type": "application/json" } : {},
     ...options,
@@ -74,19 +85,33 @@ function setBusy(button, busy, label = "İşleniyor…") {
   }
 }
 
-function toast(message, type = "info", duration = 4200) {
+function toast(message, type = "info", duration = 4200, action = null) {
   const container = $("#toasts");
   if (!container) return;
 
   const element = document.createElement("div");
   element.className = `toast ${type}`;
   element.textContent = message;
-  container.appendChild(element);
 
-  setTimeout(() => {
+  const dismiss = () => {
     element.classList.add("leaving");
     setTimeout(() => element.remove(), 220);
-  }, duration);
+  };
+
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toast-action";
+    button.textContent = action.label;
+    button.addEventListener("click", () => {
+      action.onClick();
+      dismiss();
+    });
+    element.appendChild(button);
+  }
+
+  container.appendChild(element);
+  setTimeout(dismiss, duration);
 }
 
 function openModal(id) {
@@ -101,6 +126,10 @@ function openModal(id) {
     if (state.hasCredentials && !status.textContent) {
       setSetupStatus("credentials.json hazır. Google hesabını bağlayabilirsin.", "ok");
     }
+  } else if (id === "historyModal") {
+    loadHistory();
+  } else if (id === "settingsModal") {
+    renderSettings();
   }
 }
 
@@ -130,10 +159,17 @@ async function refreshStatus() {
     const status = await api("/api/status");
     state.hasCredentials = Boolean(status.has_credentials);
     state.authorized = Boolean(status.authorized);
+    state.authPending = Boolean(status.auth_pending);
+    state.aiAvailable = Boolean(status.ai_available);
+    state.canReadResponses = Boolean(status.can_read_responses);
+    renderAuth();
+    renderAiButton();
+    return status;
   } catch (error) {
     toast("Sunucuya ulaşılamadı. Uygulama çalışıyor mu?", "error", 8000);
+    renderAuth();
+    return null;
   }
-  renderAuth();
 }
 
 function renderAuth() {
@@ -143,7 +179,10 @@ function renderAuth() {
 
   chip.classList.toggle("ok", state.authorized);
 
-  if (state.authorized) {
+  if (state.authPending) {
+    label.textContent = "Onay bekleniyor…";
+    chip.title = "Tarayıcıda açılan Google sekmesinde işlemi tamamla.";
+  } else if (state.authorized) {
     label.textContent = "Google bağlı";
     chip.title = "Google hesabı bağlı. Yeniden yetkilendirmek için tıkla.";
   } else if (state.hasCredentials) {
@@ -156,12 +195,15 @@ function renderAuth() {
 }
 
 function onAuthClick() {
+  if (state.authPending) {
+    toast("Google onayı bekleniyor. Tarayıcıda açılan sekmeyi tamamla.", "info");
+    return;
+  }
   if (state.authorized) {
     const confirmed = window.confirm(
-      "Google bağlantısını yeniden kurmak ister misin? Onay penceresi açılacak."
+      "Google bağlantısını yeniden kurmak ister misin? Tarayıcıda onay sekmesi açılacak."
     );
-    if (!confirmed) return;
-    openAuthPopup({ reauth: true });
+    if (confirmed) startAuth();
     return;
   }
 
@@ -169,53 +211,50 @@ function onAuthClick() {
     openModal("setupModal");
     return;
   }
-  openAuthPopup();
+  startAuth();
 }
 
-function openAuthPopup({ reauth = false } = {}) {
-  const popup = window.open("/auth/start", "gformAuth", "width=560,height=720");
-  if (!popup || popup.closed) {
-    toast("Açılır pencere engellendi. Tarayıcı iznini verip tekrar dene.", "error", 8000);
-    return;
+/**
+ * Google onayını başlatır; sunucu onay sekmesini sistem tarayıcısında açar.
+ * Onay arka planda beklenir, sonuç /api/status ile izlenir.
+ * Bağlantı kurulursa true döner.
+ */
+async function startAuth({ scopes = [] } = {}) {
+  try {
+    await api("/api/auth/start", { method: "POST", body: JSON.stringify({ scopes }) });
+  } catch (error) {
+    if (error.status !== 409) {
+      toast(error.message, "error", 8000);
+      return false;
+    }
   }
 
-  toast("Google onay ekranı açıldı. İşlemi tarayıcıda tamamla.", "info", 6000);
+  state.authPending = true;
+  renderAuth();
+  toast("Google onay ekranı tarayıcıda açıldı. İşlemi orada tamamla.", "info", 7000);
 
-  if (reauth) {
-    // Eski token hâlâ geçerli olduğu için durum sorgusu yanıltıcı olur.
-    // Yeni bağlantı, auth_result sayfasından postMessage ile bildirilir.
-    const reauthTimer = setInterval(() => {
-      if (popup.closed) clearInterval(reauthTimer);
-    }, 1000);
-    return;
+  const deadline = Date.now() + 200_000;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const status = await refreshStatus();
+    if (!status || status.auth_pending) continue;
+
+    if (status.auth_error) {
+      toast(status.auth_error, "error", 10000);
+      return false;
+    }
+    if (status.authorized) {
+      closeModal("setupModal");
+      toast("Google hesabı bağlandı ✓", "ok");
+      return true;
+    }
+    break;
   }
 
-  let checks = 0;
-  const timer = setInterval(async () => {
-    checks += 1;
-    try {
-      const status = await api("/api/status");
-      if (status.authorized) {
-        clearInterval(timer);
-        state.hasCredentials = Boolean(status.has_credentials);
-        state.authorized = true;
-        renderAuth();
-        closeModal("setupModal");
-        toast("Google hesabı bağlandı ✓", "ok");
-        return;
-      }
-    } catch (error) {
-      /* durum sorgusu başarısızsa bir sonraki turda tekrar dene */
-    }
-
-    if (checks >= 100 || (popup.closed && checks > 2)) {
-      clearInterval(timer);
-      await refreshStatus();
-      if (!state.authorized) {
-        toast("Bağlantı tamamlanmadı. Tekrar deneyebilirsin.", "warn");
-      }
-    }
-  }, 1500);
+  state.authPending = false;
+  renderAuth();
+  toast("Bağlantı tamamlanmadı. Tekrar deneyebilirsin.", "warn");
+  return false;
 }
 
 /* ---------------- ayrıştırma ---------------- */
@@ -231,22 +270,27 @@ function normalizeQuestion(question) {
     text: option.text || "",
   }));
   const correct = Array.from(new Set(question.correct || []));
+  const kind = question.kind === "text" ? "text" : "choice";
   return {
+    kind,
     text: question.text || "",
-    options,
+    options: kind === "text" ? [] : options,
     correct,
     points: Number(question.points) || state.defaultPoints,
     explanation: question.explanation || "",
     required: question.required !== false,
-    multi: correct.length > 1,
+    multi: kind === "choice" && correct.length > 1,
   };
 }
 
-function showParseErrors(errors) {
+function showParseErrors(errors, { offerAi = false } = {}) {
   const box = $("#parseErrors");
+  const aiHint = offerAi && state.aiAvailable
+    ? `<p class="ai-hint">Metin çok dağınıksa <button class="link-btn" type="button" data-ai-format>yapay zekâ ile düzenlemeyi dene</button>.</p>`
+    : "";
   box.innerHTML = `<strong>Test ayrıştırılamadı</strong><ul>${errors
     .map((error) => `<li>${escapeHtml(error)}</li>`)
-    .join("")}</ul>`;
+    .join("")}</ul>${aiHint}`;
   box.classList.remove("hidden");
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -294,7 +338,7 @@ async function parseText() {
     }
   } catch (error) {
     const errors = error.data?.errors?.length ? error.data.errors : [error.message];
-    showParseErrors(errors);
+    showParseErrors(errors, { offerAi: true });
     toast("Ayrıştırma başarısız. Hataları kontrol et.", "error");
   } finally {
     setBusy(button, false);
@@ -324,10 +368,94 @@ async function formatText() {
     await parseText();
   } catch (error) {
     const errors = error.data?.errors?.length ? error.data.errors : [error.message];
-    showParseErrors(errors);
+    showParseErrors(errors, { offerAi: true });
     toast("Metin otomatik biçimlendirilemedi. Hataları kontrol et.", "error");
   } finally {
     setBusy(button, false);
+  }
+}
+
+async function aiFormatText() {
+  const raw = $("#raw").value;
+  if (!raw.trim()) {
+    toast("Önce test metnini yapıştır.", "warn");
+    return;
+  }
+  if (!state.aiAvailable) {
+    openModal("settingsModal");
+    return;
+  }
+
+  const button = $("#aiFormatBtn");
+  setBusy(button, true, "Yapay zekâ düzenliyor…");
+  $("#parseErrors").classList.add("hidden");
+
+  try {
+    const data = await api("/api/ai-format", {
+      method: "POST",
+      body: JSON.stringify({ text: raw, default_points: readDefaultPoints() }),
+    });
+    $("#raw").value = data.text;
+    toast("Metin yapay zekâ ile düzenlendi. Cevapları kontrol etmeyi unutma.", "ok", 6000);
+    await parseText();
+  } catch (error) {
+    if (error.data?.text) {
+      // Çıktı geldi ama ayrıştırıcıdan geçmedi: metni göster, hataları listele.
+      $("#raw").value = error.data.text;
+    }
+    const errors = error.data?.errors?.length ? error.data.errors : [error.message];
+    showParseErrors(errors);
+    toast(error.message || "Yapay zekâ ile düzenlenemedi.", "error", 8000);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+function renderAiButton() {
+  $("#aiFormatBtn")?.classList.toggle("hidden", !state.aiAvailable);
+}
+
+async function importFile(file) {
+  if (!file) return;
+  const name = file.name.toLowerCase();
+  if (!name.endsWith(".docx") && !name.endsWith(".txt")) {
+    toast("Yalnızca Word (.docx) ve metin (.txt) dosyaları açılabilir.", "warn", 7000);
+    return;
+  }
+
+  const button = $("#importBtn");
+  setBusy(button, true, "Açılıyor…");
+
+  try {
+    let data;
+    if (IS_APPS_SCRIPT) {
+      // Mobil sürümde dosya sunucuya gitmez; .txt tarayıcıda okunur.
+      if (!name.endsWith(".txt")) throw new Error("Mobil sürüm yalnızca .txt açar. Word metnini kopyalayıp yapıştırabilirsin.");
+      const bytes = await file.arrayBuffer();
+      let text;
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        text = new TextDecoder("windows-1254").decode(bytes);
+      }
+      data = { text: text.replace(/^﻿/, ""), warnings: [] };
+    } else {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/import", { method: "POST", body: formData });
+      data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Dosya açılamadı.");
+    }
+
+    $("#raw").value = data.text;
+    (data.warnings || []).forEach((warning) => toast(warning, "warn", 9000));
+    toast(`${file.name} içe aktarıldı.`, "ok");
+    await parseText();
+  } catch (error) {
+    toast(error.message, "error", 8000);
+  } finally {
+    setBusy(button, false);
+    $("#importFile").value = "";
   }
 }
 
@@ -378,11 +506,27 @@ function questionCard(question, index) {
     )
     .join("");
 
+  const isText = question.kind === "text";
+  const kindLabel = isText ? "Kısa cevap" : multi ? "Birden fazla doğru" : "Tek doğru";
+  const body = isText
+    ? `<label class="answers">
+        <span>Kabul edilen cevaplar <small>(birden fazlaysa | ile ayır)</small></span>
+        <input class="q-answers" type="text" value="${escapeHtml(question.correct.join(" | "))}"
+          placeholder="ör. Ankara | ankara" aria-label="${index + 1}. soru kabul edilen cevaplar">
+      </label>`
+    : `<div class="opt-list">${options}</div>`;
+  const choiceTools = isText
+    ? ""
+    : `<button class="link-btn" type="button" data-act="add-option">+ Seçenek</button>
+        <button class="link-btn" type="button" data-act="toggle-multi">
+          ${multi ? "Tek doğruya çevir" : "Birden fazla doğru"}
+        </button>`;
+
   return `
     <article class="q-card" data-i="${index}">
       <div class="q-top">
         <span class="q-num">${index + 1}</span>
-        <span class="q-kind">${multi ? "Birden fazla doğru" : "Tek doğru"}</span>
+        <span class="q-kind">${kindLabel}</span>
         <div class="q-tools">
           <button class="icon-btn" type="button" data-act="up" title="Yukarı taşı"
             aria-label="Soruyu yukarı taşı" ${index === 0 ? "disabled" : ""}>↑</button>
@@ -396,12 +540,12 @@ function questionCard(question, index) {
       <textarea class="q-text" rows="2" placeholder="Soru metni"
         aria-label="${index + 1}. soru metni">${escapeHtml(question.text)}</textarea>
 
-      <div class="opt-list">${options}</div>
+      ${body}
 
       <div class="q-foot">
-        <button class="link-btn" type="button" data-act="add-option">+ Seçenek</button>
-        <button class="link-btn" type="button" data-act="toggle-multi">
-          ${multi ? "Tek doğruya çevir" : "Birden fazla doğru"}
+        ${choiceTools}
+        <button class="link-btn" type="button" data-act="toggle-kind">
+          ${isText ? "Çoktan seçmeliye çevir" : "Kısa cevaba çevir"}
         </button>
         <label class="pts">Puan
           <input class="q-points" type="number" min="1" step="1" value="${escapeHtml(question.points)}">
@@ -428,6 +572,7 @@ function renderQuestions() {
     <button class="add-question" type="button" data-act="add-question">+ Soru ekle</button>`;
 
   $$(".q-text", container).forEach(autoSize);
+  saveDraftSoon();
 }
 
 function updateTotals() {
@@ -474,7 +619,13 @@ function onQuestionInput(event) {
     updateTotals();
   } else if (target.classList.contains("q-expl")) {
     question.explanation = target.value;
+  } else if (target.classList.contains("q-answers")) {
+    question.correct = target.value
+      .split("|")
+      .map((answer) => answer.trim())
+      .filter(Boolean);
   }
+  saveDraftSoon();
 }
 
 function onQuestionChange(event) {
@@ -505,6 +656,7 @@ function onQuestionChange(event) {
   } else if (target.classList.contains("q-req")) {
     question.required = target.checked;
   }
+  saveDraftSoon();
 }
 
 function onQuestionClick(event) {
@@ -527,6 +679,8 @@ function onQuestionClick(event) {
     deleteOption(index, optionIndex(actionButton));
   } else if (action === "toggle-multi") {
     toggleMulti(index);
+  } else if (action === "toggle-kind") {
+    toggleKind(index);
   } else if (action === "delete") {
     deleteQuestion(index);
   } else if (action === "up") {
@@ -538,6 +692,7 @@ function onQuestionClick(event) {
 
 function addQuestion() {
   state.questions.push({
+    kind: "choice",
     text: "",
     options: [
       { key: "A", text: "" },
@@ -618,13 +773,44 @@ function toggleMulti(index) {
   renderQuestions();
 }
 
-function deleteQuestion(index) {
+function toggleKind(index) {
   const question = state.questions[index];
   if (!question) return;
-  if (!window.confirm(`${index + 1}. soruyu silmek istiyor musun?`)) return;
-  state.questions.splice(index, 1);
+
+  if (question.kind === "text") {
+    question.kind = "choice";
+    question.options = ["A", "B", "C", "D"].map((key) => ({ key, text: "" }));
+    question.correct = [];
+  } else {
+    // Doğru seçeneklerin metni kısa cevapta kabul edilen cevap olur.
+    question.correct = question.options
+      .filter((option) => question.correct.includes(option.key) && option.text.trim())
+      .map((option) => option.text.trim());
+    question.kind = "text";
+    question.options = [];
+  }
+  question.multi = false;
+  renderQuestions();
+  saveDraftSoon();
+}
+
+// window.confirm Apps Script'in iç çerçevesinde çalışmadığı için silme geri alınabilir.
+function deleteQuestion(index) {
+  const [removed] = state.questions.splice(index, 1);
+  if (!removed) return;
   renderQuestions();
   updateTotals();
+  saveDraftSoon();
+
+  toast(`${index + 1}. soru silindi.`, "info", 7000, {
+    label: "Geri al",
+    onClick: () => {
+      state.questions.splice(Math.min(index, state.questions.length), 0, removed);
+      renderQuestions();
+      updateTotals();
+      saveDraftSoon();
+    },
+  });
 }
 
 function moveQuestion(index, delta) {
@@ -633,6 +819,7 @@ function moveQuestion(index, delta) {
   const list = state.questions;
   [list[index], list[target]] = [list[target], list[index]];
   renderQuestions();
+  saveDraftSoon();
 }
 
 /* ---------------- form oluşturma ---------------- */
@@ -646,6 +833,17 @@ function validateForm() {
   state.questions.forEach((question, index) => {
     const label = `${index + 1}. soru`;
     if (!question.text.trim()) errors.push(`${label}: soru metni boş.`);
+
+    const points = Number(question.points);
+    if (!Number.isInteger(points) || points <= 0) {
+      errors.push(`${label}: puan pozitif tam sayı olmalı.`);
+    }
+
+    if (question.kind === "text") {
+      if (!question.correct.length) errors.push(`${label}: kabul edilen en az bir cevap yazılmalı.`);
+      return;
+    }
+
     if (question.options.length < 2) errors.push(`${label}: en az 2 seçenek gerekiyor.`);
 
     const seenOptions = new Map();
@@ -666,11 +864,6 @@ function validateForm() {
     });
 
     if (!question.correct.length) errors.push(`${label}: doğru cevap seçilmedi.`);
-
-    const points = Number(question.points);
-    if (!Number.isInteger(points) || points <= 0) {
-      errors.push(`${label}: puan pozitif tam sayı olmalı.`);
-    }
   });
 
   return errors;
@@ -705,7 +898,9 @@ async function createForm() {
         description: $("#formDesc").value.trim(),
         default_points: readDefaultPoints(),
         public_link: $("#publicLink").checked,
+        shuffle_options: $("#shuffleOptions").checked,
         questions: state.questions.map((question) => ({
+          kind: question.kind,
           text: question.text.trim(),
           options: question.options.map((option) => ({
             key: option.key,
@@ -725,7 +920,7 @@ async function createForm() {
       renderAuth();
       toast(error.message, "error", 9000);
       if (state.hasCredentials) {
-        openAuthPopup();
+        if (await startAuth()) createForm();
       } else {
         openModal("setupModal");
       }
@@ -758,6 +953,232 @@ function showResult(result) {
   }
 
   openModal("resultModal");
+}
+
+/* ---------------- geçmiş ve sonuçlar ---------------- */
+
+function formatDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+}
+
+async function loadHistory() {
+  const list = $("#historyList");
+  list.innerHTML = `<p class="hint">Yükleniyor…</p>`;
+  try {
+    const data = await api("/api/history");
+    renderHistory(data.items || []);
+  } catch (error) {
+    list.innerHTML = `<p class="alert error">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function renderHistory(items) {
+  const list = $("#historyList");
+  if (!items.length) {
+    list.innerHTML = `<p class="hint">Henüz bu uygulamayla oluşturulmuş form yok.</p>`;
+    return;
+  }
+
+  list.innerHTML = items
+    .map((item) => {
+      const meta = [
+        formatDate(item.created_at),
+        `${item.question_count || 0} soru`,
+        `${formatNumber(item.total_points)} puan`,
+      ].filter(Boolean).join(" · ");
+      const resultsLabel = IS_APPS_SCRIPT ? "Sonuçlar (Sheets)" : "Sonuçlar (Excel)";
+      return `
+        <article class="history-item" data-form-id="${escapeHtml(item.form_id)}">
+          <div class="history-main">
+            <strong>${escapeHtml(item.title || "Adsız form")}</strong>
+            <span class="hint">${escapeHtml(meta)}</span>
+          </div>
+          <div class="history-actions">
+            <a class="ghost-btn small" href="${escapeHtml(item.responder_uri || "#")}" target="_blank" rel="noopener">Aç</a>
+            <a class="ghost-btn small" href="${escapeHtml(item.edit_uri || "#")}" target="_blank" rel="noopener">Düzenle</a>
+            <button class="ghost-btn small" type="button" data-history="results">${resultsLabel}</button>
+            <button class="icon-btn danger" type="button" data-history="remove"
+              title="Listeden kaldır (form silinmez)" aria-label="Listeden kaldır">✕</button>
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
+async function onHistoryClick(event) {
+  const button = event.target.closest("[data-history]");
+  if (!button) return;
+  const item = button.closest(".history-item");
+  const formId = item?.dataset.formId;
+  if (!formId) return;
+
+  if (button.dataset.history === "remove") {
+    try {
+      await api("/api/history/remove", { method: "POST", body: JSON.stringify({ form_id: formId }) });
+      item.remove();
+      if (!$(".history-item")) renderHistory([]);
+      toast("Listeden kaldırıldı. Form Google Drive'da duruyor.", "info");
+    } catch (error) {
+      toast(error.message, "error");
+    }
+  } else if (button.dataset.history === "results") {
+    downloadResults(formId, button);
+  }
+}
+
+async function downloadResults(formId, button) {
+  setBusy(button, true, "Hazırlanıyor…");
+  try {
+    if (IS_APPS_SCRIPT) {
+      // Apps Script: yanıtlar formun bağlı olduğu Google E-Tablosu'nda toplanır.
+      const data = await api(`/api/responses/${formId}`);
+      window.open(data.url, "_blank", "noopener");
+      return;
+    }
+
+    const response = await fetch(`/api/responses/${encodeURIComponent(formId)}`);
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      if (data.needs_scope) {
+        toast("Sonuçları okumak için Google'dan ek izin gerekiyor.", "info", 6000);
+        if (await startAuth({ scopes: [data.needs_scope] })) downloadResults(formId, button);
+        return;
+      }
+      if (data.needs_auth) {
+        if (await startAuth()) downloadResults(formId, button);
+        return;
+      }
+      throw new Error(data.error || "Sonuçlar indirilemedi.");
+    }
+
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename\*=UTF-8''([^;]+)/);
+    const filename = match ? decodeURIComponent(match[1]) : "sonuclar.csv";
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    toast(`${filename} indirildi. Excel ile açabilirsin.`, "ok");
+  } catch (error) {
+    toast(error.message, "error", 8000);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+/* ---------------- ayarlar ---------------- */
+
+async function renderSettings() {
+  const status = $("#aiKeyStatus");
+  try {
+    const data = await api("/api/settings");
+    status.textContent = data.ai_configured
+      ? `Yapay zekâ açık (model: ${data.ai_model}).`
+      : "Yapay zekâ kapalı. Anahtar girilmedi.";
+    status.className = `setup-status ${data.ai_configured ? "ok" : ""}`.trim();
+  } catch (error) {
+    status.textContent = error.message;
+    status.className = "setup-status error";
+  }
+}
+
+async function saveSettings(clear = false) {
+  const input = $("#aiKeyInput");
+  const key = clear ? "" : input.value.trim();
+  if (!clear && !key) {
+    toast("API anahtarını yapıştır.", "warn");
+    input.focus();
+    return;
+  }
+  try {
+    const data = await api("/api/settings", {
+      method: "POST",
+      body: JSON.stringify({ anthropic_api_key: key }),
+    });
+    input.value = "";
+    state.aiAvailable = Boolean(data.ai_configured);
+    renderAiButton();
+    renderSettings();
+    toast(clear ? "API anahtarı silindi." : "API anahtarı kaydedildi.", "ok");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+/* ---------------- taslak ---------------- */
+
+let draftTimer = 0;
+
+function saveDraftSoon() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 600);
+}
+
+function saveDraft() {
+  try {
+    const draft = {
+      raw: $("#raw").value,
+      title: $("#formTitle").value,
+      description: $("#formDesc").value,
+      defaultPoints: readDefaultPoints(),
+      questions: state.questions,
+      savedAt: Date.now(),
+    };
+    if (!draft.raw.trim() && !draft.questions.length) {
+      localStorage.removeItem(DRAFT_KEY);
+    } else {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    }
+  } catch {
+    // Depolama kapalı ya da dolu olabilir; taslak kaydı isteğe bağlı.
+  }
+}
+
+function restoreDraft() {
+  let draft;
+  try {
+    draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+  } catch {
+    return;
+  }
+  if (!draft || typeof draft !== "object") return;
+
+  $("#raw").value = typeof draft.raw === "string" ? draft.raw : "";
+  if (Array.isArray(draft.questions) && draft.questions.length) {
+    state.defaultPoints = Number(draft.defaultPoints) || 10;
+    $("#defaultPoints").value = state.defaultPoints;
+    state.title = String(draft.title || "");
+    state.description = String(draft.description || "");
+    state.questions = draft.questions.map(normalizeQuestion);
+    state.warnings = [];
+    renderPreview();
+  }
+  if (draft.raw || state.questions.length) {
+    toast("Son taslağın geri yüklendi.", "info", 6000, { label: "Temizle", onClick: clearDraft });
+  }
+}
+
+function clearDraft() {
+  localStorage.removeItem(DRAFT_KEY);
+  $("#raw").value = "";
+  state.questions = [];
+  state.title = "";
+  state.description = "";
+  state.warnings = [];
+  $("#formTitle").value = "";
+  $("#formDesc").value = "";
+  $("#preview").classList.add("hidden");
+  $("#emptyState").classList.remove("hidden");
+  $("#parseErrors").classList.add("hidden");
+  updateTotals();
+  toast("Taslak temizlendi.", "info");
 }
 
 /* ---------------- kurulum / yükleme ---------------- */
@@ -869,12 +1290,39 @@ function bindEvents() {
   $("#formatSampleBtn").addEventListener("click", loadSample);
   $("#authBtn").addEventListener("click", onAuthClick);
   $("#createBtn").addEventListener("click", createForm);
+  $("#aiFormatBtn").addEventListener("click", aiFormatText);
+  $("#historyBtn").addEventListener("click", () => openModal("historyModal"));
+  $("#historyList").addEventListener("click", onHistoryClick);
+  $("#settingsBtn").addEventListener("click", () => openModal("settingsModal"));
+  $("#aiKeySave").addEventListener("click", () => saveSettings(false));
+  $("#aiKeyClear").addEventListener("click", () => saveSettings(true));
+  $("#clearDraftBtn").addEventListener("click", clearDraft);
+  $("#importBtn").addEventListener("click", () => $("#importFile").click());
+  $("#importFile").addEventListener("change", (event) => importFile(event.target.files?.[0]));
+  $("#parseErrors").addEventListener("click", (event) => {
+    if (event.target.closest("[data-ai-format]")) aiFormatText();
+  });
 
   $("#formTitle").addEventListener("input", (event) => {
     state.title = event.target.value;
+    saveDraftSoon();
   });
   $("#formDesc").addEventListener("input", (event) => {
     state.description = event.target.value;
+    saveDraftSoon();
+  });
+  $("#raw").addEventListener("input", saveDraftSoon);
+
+  // Word/metin dosyası doğrudan metin alanına bırakılabilir.
+  const raw = $("#raw");
+  raw.addEventListener("dragover", (event) => {
+    if (event.dataTransfer?.types?.includes("Files")) event.preventDefault();
+  });
+  raw.addEventListener("drop", (event) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    event.preventDefault();
+    importFile(file);
   });
 
   $("#raw").addEventListener("keydown", (event) => {
@@ -914,8 +1362,7 @@ function bindEvents() {
       toast("Önce credentials.json dosyasını yükle.", "warn");
       return;
     }
-    closeModal("setupModal");
-    openAuthPopup();
+    startAuth();
   });
 
   $$(".modal").forEach((modal) => {
@@ -942,21 +1389,18 @@ function bindEvents() {
       if (last) closeModal(last.id);
     }
   });
-
-  window.addEventListener("message", (event) => {
-    if (event.data?.type === "gform-auth") {
-      refreshStatus().then(() => {
-        if (state.authorized) {
-          closeModal("setupModal");
-          toast("Google hesabı bağlandı ✓", "ok");
-        }
-      });
-    }
-  });
 }
 
 async function init() {
+  if (IS_APPS_SCRIPT) {
+    document.body.classList.add("is-appsscript");
+    // FormApp şık sırasını karıştıramaz; Apps Script sürümü soruların sırasını karıştırır.
+    $("#shuffleLabel").textContent = "Soruları her öğrenciye karışık sırayla göster";
+    $("#importFile").accept = ".txt";
+    $("#importBtn").title = "Metin (.txt) dosyasından aktar";
+  }
   bindEvents();
+  restoreDraft();
   await refreshStatus();
 
   if (new URLSearchParams(window.location.search).get("setup") === "1") {
