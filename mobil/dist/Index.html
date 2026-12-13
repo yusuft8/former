@@ -1,0 +1,3792 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test → Google Form</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234338ca'/%3E%3Cpath d='M7 12.5l3 3 7-7' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fb;
+  --surface: #ffffff;
+  --ink: #101828;
+  --muted: #667085;
+  --soft: #98a2b3;
+  --line: #e4e7ec;
+  --line-soft: #f0f2f5;
+  --accent: #4338ca;
+  --accent-2: #5850ec;
+  --accent-soft: #eef2ff;
+  --ok: #079455;
+  --ok-soft: #ecfdf3;
+  --warn: #b54708;
+  --warn-soft: #fffaeb;
+  --danger: #d92d20;
+  --danger-soft: #fef3f2;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 18px 40px -32px rgba(16, 24, 40, .25);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  background:
+    radial-gradient(1100px 420px at 8% -10%, #eef2ff 0%, rgba(238, 242, 255, 0) 62%),
+    radial-gradient(900px 380px at 100% 0%, #f0f9ff 0%, rgba(240, 249, 255, 0) 55%),
+    var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+
+button, input, textarea { font-family: inherit; }
+
+button { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Üst bar ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 28px;
+  background: rgba(247, 248, 251, .82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, var(--accent-2), #3730a3);
+  box-shadow: 0 8px 18px -8px rgba(67, 56, 202, .65);
+}
+
+.logo svg { width: 22px; height: 22px; }
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+}
+
+.brand-text h1 .arrow {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.brand-text p {
+  margin: 1px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.auth-chip:hover { border-color: #c7d2fe; box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.auth-chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f04438;
+  box-shadow: 0 0 0 3px #fee4e2;
+  transition: background .15s, box-shadow .15s;
+}
+
+.auth-chip.ok .dot {
+  background: #12b76a;
+  box-shadow: 0 0 0 3px #d1fadf;
+}
+
+/* ---------- Yerleşim ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 28px 80px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.input-panel {
+  position: sticky;
+  top: 84px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.panel-title h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.1px;
+}
+
+.step {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* ---------- Giriş alanı ---------- */
+
+#raw {
+  width: 100%;
+  height: clamp(320px, calc(100vh - 355px), 640px);
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 15px;
+  background: #fcfcfd;
+  color: var(--ink);
+  font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  tab-size: 2;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+
+#raw::placeholder { color: #b3bac6; }
+
+#raw:focus {
+  outline: none;
+  border-color: #a5b4fc;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.input-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.input-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field.inline { max-width: 132px; }
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field textarea { resize: vertical; line-height: 1.55; }
+
+.hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.hint .link-btn {
+  padding: 0;
+  font-size: 12px;
+  vertical-align: baseline;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- Butonlar ---------- */
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 11px;
+  padding: 11px 18px;
+  background: linear-gradient(180deg, var(--accent-2), #3f35c9);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 20px -10px rgba(67, 56, 202, .7);
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+}
+
+.primary-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px -12px rgba(67, 56, 202, .75);
+}
+
+.primary-btn:active:not(:disabled) { transform: translateY(0); }
+
+.primary-btn:disabled { opacity: .62; cursor: progress; transform: none; }
+
+.primary-btn.big { padding: 12px 22px; font-size: 14.5px; }
+
+.primary-btn .arrow {
+  display: inline-block;
+  transition: transform .15s;
+}
+
+.primary-btn:hover:not(:disabled) .arrow { transform: translateX(3px); }
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+
+.ghost-btn:hover { background: #f9fafb; border-color: #d0d5dd; }
+
+.ghost-btn.small { padding: 6px 11px; font-size: 12.5px; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+
+.icon-btn:hover:not(:disabled) { background: #f2f4f7; color: var(--ink); }
+
+.icon-btn.danger:hover:not(:disabled) { background: var(--danger-soft); color: var(--danger); }
+
+.icon-btn:disabled { opacity: .35; cursor: default; }
+
+.link-btn {
+  border: none;
+  background: none;
+  padding: 4px 2px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.link-btn:hover { text-decoration: underline; }
+
+/* ---------- Uyarılar ---------- */
+
+.alert {
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 12px;
+}
+
+.alert strong { display: block; margin-bottom: 3px; }
+
+.alert ul { margin: 5px 0 0; padding-left: 18px; }
+
+.alert li { margin: 2px 0; }
+
+.alert.error {
+  background: var(--danger-soft);
+  border: 1px solid #fecdca;
+  color: #912018;
+}
+
+.alert.warn {
+  background: var(--warn-soft);
+  border: 1px solid #fedf89;
+  color: #93370d;
+}
+
+/* ---------- Boş durum ---------- */
+
+.empty {
+  border: 1.5px dashed #d8dde8;
+  border-radius: 16px;
+  padding: 46px 34px;
+  text-align: center;
+  background: linear-gradient(180deg, #fcfcfe, #f9fafc);
+}
+
+.empty-art {
+  width: 176px;
+  height: 122px;
+  margin: 0 auto 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 16px 32px -22px rgba(16, 24, 40, .45);
+  transform: rotate(-1.2deg);
+}
+
+.empty-art .line {
+  height: 6px;
+  border-radius: 99px;
+  background: #eceff4;
+}
+
+.empty-art .line.w80 { width: 80%; }
+.empty-art .line.w70 { width: 70%; }
+.empty-art .line.w60 { width: 60%; }
+.empty-art .line.w40 { width: 40%; }
+
+.empty-art .pill {
+  height: 13px;
+  width: 46px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  border: 1px solid #dbe2ff;
+  margin: 2px 0;
+}
+
+.empty h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.empty p {
+  margin: 0 auto;
+  max-width: 460px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.empty-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.empty-tags span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475467;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 4px 10px;
+}
+
+/* ---------- Önizleme ---------- */
+
+.totals {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.totals strong { color: var(--ink); font-weight: 650; }
+
+.form-meta {
+  display: grid;
+  gap: 11px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 13px;
+  background: #fbfcfe;
+  margin-bottom: 14px;
+}
+
+.q-list { display: flex; flex-direction: column; gap: 11px; }
+
+.q-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 14px 11px;
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.q-card:focus-within {
+  border-color: #c7d2fe;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.q-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.q-num {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.q-kind {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: #f2f4f7;
+  border-radius: 99px;
+  padding: 3px 8px;
+}
+
+.q-tools { margin-left: auto; display: flex; gap: 2px; }
+
+.q-text {
+  width: 100%;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #fff;
+  resize: vertical;
+  min-height: 42px;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.q-text:focus {
+  outline: none;
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.opt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 8px 0 0;
+}
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 5px;
+  border-radius: 9px;
+  transition: background .12s;
+}
+
+.opt:hover { background: #f9fafb; }
+
+.opt.is-correct { background: var(--ok-soft); }
+
+.opt-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--ok);
+  cursor: pointer;
+}
+
+.opt-key {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 6px;
+  background: #f2f4f7;
+  color: #475467;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.opt.is-correct .opt-key {
+  background: #d1fadf;
+  color: #067647;
+}
+
+.opt-text {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 5px 7px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13.5px;
+  transition: border-color .15s, background .15s;
+}
+
+.opt-text::placeholder { color: #b3bac6; }
+
+.opt-text:hover { border-color: var(--line-soft); background: #fff; }
+
+.opt-text:focus {
+  outline: none;
+  border-color: #a5b4fc;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.opt .icon-btn { width: 24px; height: 24px; font-size: 14px; }
+
+.q-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+
+.q-foot .link-btn { margin-right: 2px; }
+
+.pts,
+.req {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pts { margin-left: auto; }
+
+.q-points {
+  width: 62px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 7px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.q-points:focus,
+.q-expl:focus {
+  outline: none;
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.req input { accent-color: var(--accent); margin: 0; }
+
+.q-expl {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  color: #475467;
+  background: #fcfcfd;
+}
+
+.q-empty {
+  margin: 0 0 4px;
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: #fcfcfd;
+}
+
+.add-question {
+  margin-top: 2px;
+  border: 1.5px dashed #c7d2fe;
+  border-radius: 12px;
+  padding: 11px;
+  background: #fbfbff;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.add-question:hover { background: var(--accent-soft); border-color: #a5b4fc; }
+
+.create-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.check input { accent-color: var(--accent); margin: 0; }
+
+/* ---------- Modallar ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(16, 24, 40, .45);
+  backdrop-filter: blur(3px);
+  animation: fade .15s ease-out;
+}
+
+.modal-card {
+  width: min(660px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 40px 80px -24px rgba(16, 24, 40, .45);
+  animation: pop .18s cubic-bezier(.2, .8, .3, 1);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.25px;
+}
+
+.modal-lead {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.code-block {
+  margin: 0 0 16px;
+  padding: 15px 16px;
+  border-radius: 12px;
+  border: 1px solid #26314a;
+  background: #101828;
+  color: #e6e9f0;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.prompt-card { width: min(760px, 100%); }
+
+.prompt-block {
+  max-height: 48vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.format-grid h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: var(--soft);
+}
+
+.tick-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #475467;
+}
+
+.tick-list li { position: relative; padding-left: 17px; }
+
+.tick-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.tick-list code,
+.format-grid code {
+  background: #f2f4f7;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11.5px;
+  color: #344054;
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 18px 0;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+
+.steps li {
+  counter-increment: step;
+  display: flex;
+  gap: 11px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #475467;
+}
+
+.steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.steps a { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+.steps a:hover { text-decoration: underline; }
+
+.dropzone {
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  padding: 22px 18px;
+  border: 1.5px dashed #c7d2fe;
+  border-radius: 14px;
+  background: #fbfbff;
+  text-align: center;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+  background: var(--accent-soft);
+  border-color: #818cf8;
+}
+
+.dropzone input { display: none; }
+
+.drop-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #dbe2ff;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.drop-title { font-size: 13.5px; color: var(--ink); }
+
+.drop-sub { font-size: 12px; color: var(--soft); }
+
+.setup-status {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.setup-status.ok {
+  background: var(--ok-soft);
+  border: 1px solid #abefc6;
+  color: #067647;
+}
+
+.setup-status.error {
+  background: var(--danger-soft);
+  border: 1px solid #fecdca;
+  color: #912018;
+}
+
+/* ---------- Sonuç ---------- */
+
+.result-card { text-align: center; }
+
+.result-icon {
+  width: 58px;
+  height: 58px;
+  margin: 4px auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ok-soft);
+  border: 1px solid #abefc6;
+  color: #067647;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.result-card .modal-lead { max-width: 440px; margin: 0 auto 20px; }
+
+.link-box {
+  text-align: left;
+  margin-top: 12px;
+}
+
+.link-box label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: var(--soft);
+  margin-bottom: 5px;
+}
+
+.link-row { display: flex; gap: 8px; }
+
+.link-row input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+  color: #475467;
+  background: #fcfcfd;
+}
+
+.link-row input:focus {
+  outline: none;
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.result-card .modal-actions { justify-content: center; }
+
+/* ---------- Bildirimler ---------- */
+
+.toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: min(370px, calc(100vw - 40px));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #344054;
+  box-shadow: 0 18px 40px -20px rgba(16, 24, 40, .4);
+  animation: slidein .2s ease-out;
+}
+
+.toast.ok { border-left-color: #12b76a; }
+.toast.error { border-left-color: #f04438; }
+.toast.warn { border-left-color: #f79009; }
+
+.toast.leaving { animation: slideout .18s ease-in forwards; }
+
+/* ---------- Yükleniyor ---------- */
+
+.spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 7px;
+  vertical-align: -2px;
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+.ghost-btn .spinner {
+  border-color: rgba(16, 24, 40, .15);
+  border-top-color: var(--ink);
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+@keyframes slidein { from { opacity: 0; transform: translateY(8px); } }
+@keyframes slideout { to { opacity: 0; transform: translateX(14px); } }
+
+/* ---------- Duyarlı ---------- */
+
+@media (max-width: 1040px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 18px 18px 60px;
+  }
+  .input-panel { position: static; }
+  #raw { height: 340px; }
+  .brand-text p { display: none; }
+}
+
+@media (max-width: 720px) {
+  .topbar { padding: 10px 14px; }
+  .brand-text h1 { font-size: 14px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; }
+  .logo svg { width: 19px; height: 19px; }
+  .topbar-actions .ghost-btn { display: none; }
+  .auth-chip { padding: 7px 11px; font-size: 12px; }
+  .panel { padding: 15px; border-radius: 15px; }
+  .empty { padding: 34px 20px; }
+  .format-grid { grid-template-columns: 1fr; gap: 14px; }
+  .modal { padding: 12px; }
+  .modal-card { padding: 20px; border-radius: 16px; max-height: 92vh; }
+  .create-bar { justify-content: stretch; }
+  .create-bar .primary-btn { width: 100%; }
+  .pts { margin-left: 0; }
+  .q-foot { gap: 8px; }
+  .link-row { flex-direction: column; }
+  .input-foot { flex-wrap: wrap; }
+  .input-actions { width: 100%; }
+  .input-actions .primary-btn { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Eklenenler: geçmiş, ayarlar, kısa cevap, bildirim düğmesi ---------- */
+
+.head-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.create-options { display: flex; flex-direction: column; gap: 6px; }
+
+.answers { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.answers > span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.answers small { font-weight: 400; }
+.q-answers {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  background: var(--ok-soft);
+}
+.q-answers:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.ai-hint { margin: 8px 0 0; }
+
+.toast { display: flex; align-items: center; gap: 12px; }
+.toast-action {
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+.toast-action:hover { text-decoration: underline; }
+
+.history-list { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow: auto; }
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.history-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.history-main strong { overflow-wrap: anywhere; }
+.history-main .hint { margin: 0; }
+.history-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+#settingsModal h4 { margin: 4px 0 6px; font-size: 14px; }
+#settingsModal .field input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+/* Apps Script (mobil) sürümünde masaüstüne özgü öğeler gizlenir. */
+.is-appsscript .desktop-only { display: none !important; }
+
+@media (max-width: 720px) {
+  .head-actions { justify-content: flex-start; }
+  .panel-head { flex-wrap: wrap; }
+  .topbar-actions #historyBtn { display: inline-flex; }
+  .history-actions { width: 100%; }
+  .history-actions .ghost-btn { flex: 1; }
+  /* Dokunmatik ekranda en az 44px hedef */
+  .ghost-btn, .primary-btn, .icon-btn, .link-btn { min-height: 40px; }
+  .toast-action { min-height: 40px; padding: 4px 8px; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M7 3.5h7l5 5V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M14 3.5v5h5M9 13h7M9 17h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Test <span class="arrow">→</span> Google Form</h1>
+        <p>Metni yapıştır, puanlı quiz olarak yayınla.</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost-btn" id="historyBtn" type="button">Formlarım</button>
+      <button class="ghost-btn" id="promptBtn" type="button">NotebookLM promptu</button>
+      <button class="ghost-btn" id="formatBtn" type="button">Format rehberi</button>
+      <button class="ghost-btn desktop-only" id="settingsBtn" type="button" aria-label="Ayarlar">Ayarlar</button>
+      <button class="auth-chip desktop-only" id="authBtn" type="button">
+        <span class="dot"></span>
+        <span id="authLabel">Google bağlan</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel input-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="step">1</span>
+          <h2>Test metni</h2>
+        </div>
+        <div class="head-actions">
+          <button class="ghost-btn small" id="importBtn" type="button"
+            title="Word (.docx) ya da metin (.txt) dosyasından aktar">Dosya aç</button>
+          <input type="file" id="importFile" accept=".docx,.txt" hidden>
+          <button class="ghost-btn small" id="sampleBtn" type="button">Örnek doldur</button>
+          <button class="ghost-btn small" id="clearDraftBtn" type="button" title="Metni ve soruları temizle">Temizle</button>
+        </div>
+      </div>
+
+      <textarea id="raw" spellcheck="false" placeholder="Başlık: 6. Sınıf Matematik Testi&#10;&#10;1. 12 x 8 işleminin sonucu kaçtır?&#10;A) 86&#10;B) 96&#10;C) 104&#10;D) 108&#10;Cevap: B&#10;Puan: 10"></textarea>
+
+      <div class="input-foot">
+        <label class="field inline">
+          <span>Varsayılan puan</span>
+          <input type="number" id="defaultPoints" value="10" min="1" step="1">
+        </label>
+        <div class="input-actions">
+          <button class="ghost-btn hidden" id="aiFormatBtn" type="button"
+            title="Çok dağınık metni yapay zekâ ile standart biçime çevirir">
+            Yapay zekâ ile düzenle
+          </button>
+          <button class="ghost-btn" id="formatTextBtn" type="button"
+            title="Numarasız ve dağınık metni standart biçime çevirir">
+            Otomatik formatla
+          </button>
+          <button class="primary-btn" id="parseBtn" type="button">
+            Ayrıştır <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+      <p class="hint">
+        <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ile de ayrıştırabilirsin. Word dosyasını bu alana sürükleyebilirsin. ·
+        <button class="link-btn" id="promptBtnHint" type="button">NotebookLM promptu</button> ·
+        <button class="link-btn" id="formatBtnHint" type="button">Format rehberi</button>
+      </p>
+
+      <div id="parseErrors" class="alert error hidden" role="alert"></div>
+    </section>
+
+    <section class="panel preview-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="step">2</span>
+          <h2>Kontrol et ve oluştur</h2>
+        </div>
+        <div class="totals" id="totals"></div>
+      </div>
+
+      <div id="emptyState" class="empty">
+        <div class="empty-art" aria-hidden="true">
+          <span class="line w80"></span>
+          <span class="line w60"></span>
+          <span class="pill"></span>
+          <span class="line w70"></span>
+          <span class="line w40"></span>
+        </div>
+        <h3>Form burada şekillenecek</h3>
+        <p>Soldaki alana testini yapıştır, <strong>Ayrıştır</strong>'a bas. Sorular düzenlenebilir kartlar hâlinde burada görünecek; ardından tek tıkla Google Form oluşturacaksın.</p>
+        <div class="empty-tags">
+          <span>Quiz modu</span><span>Cevap anahtarı</span><span>Otomatik puan</span>
+        </div>
+      </div>
+
+      <div id="preview" class="hidden">
+        <div class="form-meta">
+          <label class="field">
+            <span>Form başlığı</span>
+            <input type="text" id="formTitle" maxlength="500" placeholder="Test başlığı">
+          </label>
+          <label class="field">
+            <span>Açıklama</span>
+            <textarea id="formDesc" rows="2" maxlength="4000" placeholder="Katılımcılara gösterilecek açıklama (opsiyonel)"></textarea>
+          </label>
+        </div>
+
+        <div id="warnings" class="alert warn hidden"></div>
+        <div id="previewErrors" class="alert error hidden" role="alert"></div>
+
+        <div id="questions" class="q-list"></div>
+
+        <div class="create-bar">
+          <div class="create-options">
+            <label class="check desktop-only">
+              <input type="checkbox" id="publicLink" checked>
+              <span>Linke sahip olan herkes doldurabilsin</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="shuffleOptions">
+              <span id="shuffleLabel">Şıkları her öğrenciye karışık sırayla göster</span>
+            </label>
+          </div>
+          <button class="primary-btn big" id="createBtn" type="button">Google Form Oluştur</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Format rehberi -->
+  <div class="modal hidden" id="formatModal" role="dialog" aria-modal="true" aria-labelledby="formatTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="formatTitle">Metin formatı</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-lead">Soruları numarayla başlatabilir ya da aralarında boş satır bırakarak numarasız yazabilirsin. Dağınık metni <strong>Otomatik formatla</strong> düğmesi toparlar.</p>
+
+      <pre class="code-block">Başlık: 6. Sınıf Matematik Testi
+Açıklama: 1. dönem tekrar testi
+
+1. 12 x 8 işleminin sonucu kaçtır?
+A) 86
+B) 96
+C) 104
+D) 108
+Cevap: B
+Puan: 10
+Açıklama: 12 x 8 = 96
+
+2. Aşağıdakilerden hangileri noktalama işaretidir?
+A) Virgül
+B) Kitap
+C) Nokta
+D) Kalem
+Cevap: A, C
+
+3. Türkiye'nin başkenti neresidir?
+Cevap: Ankara | ankara
+
+4. Su 100 °C'de kaynar.
+Cevap: Doğru</pre>
+
+      <div class="format-grid">
+        <div>
+          <h4>Kabul edilen yazımlar</h4>
+          <ul class="tick-list">
+            <li><code>1.</code> <code>1)</code> <code>Soru 1:</code></li>
+            <li><code>A)</code> <code>B.</code> <code>(C)</code> <code>D -</code></li>
+            <li><code>Cevap: B</code> · çoklu: <code>Cevap: A, C</code></li>
+            <li>Kısa cevap: şıksız soru + <code>Cevap: Ankara | ankara</code></li>
+            <li>Doğru/Yanlış: şıksız soru + <code>Cevap: Doğru</code></li>
+            <li><code>Puan: 5</code> · pozitif tam sayı, yoksa varsayılan puan</li>
+            <li><code>Açıklama: …</code> · doğru/yanlış geri bildirimi</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Notlar</h4>
+          <ul class="tick-list">
+            <li>Şık harfleri büyük/küçük fark etmez.</li>
+            <li>Numarasız yazacaksan sorular arasına boş satır koy.</li>
+            <li>Tek satıra sıkışmış metinler otomatik satırlara bölünür.</li>
+            <li>Markdown kalın yazım (<code>**Cevap:**</code>) temizlenir.</li>
+            <li>İlk satır başlık sayılır; <code>Başlık:</code> ile de verilebilir.</li>
+            <li>Çoklu cevapta form otomatik "onay kutuları" sorusuna dönüşür.</li>
+            <li>Kısa cevapta <code>|</code> ile birden fazla kabul edilen cevap yazılabilir.</li>
+            <li>Word (.docx) dosyası <strong>Dosya aç</strong> ile aktarılabilir; görseller aktarılmaz.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close>Kapat</button>
+        <button class="primary-btn" type="button" id="formatSampleBtn">Örnek metni yükle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NotebookLM promptu -->
+  <div class="modal hidden" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+    <div class="modal-card prompt-card">
+      <div class="modal-head">
+        <h2 id="promptTitle">NotebookLM promptu</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-lead">NotebookLM'de özel talimat alanına veya sohbetin başına bu metni yapıştır. Çıktı doğrudan bu uygulamanın beklediği biçimde gelir.</p>
+
+      <pre class="code-block prompt-block" id="notebookPrompt">Görev: Yalnızca yüklediğim kaynaklara dayanarak, aşağıdaki katı biçimde çoktan seçmeli test soruları üret.
+
+ÇIKTI KURALLARI:
+1. Sohbet girişi, kapanış, özet, madde listesi, tablo veya kod bloğu YAZMA. Yalnızca soruları ver.
+2. Her soru "1." ile başlasın; numaralar art arda devam etsin (1., 2., 3. ...).
+3. Her soruda tam olarak 4 seçenek olsun. Her seçenek AYRI SATIRDA ve "A) ", "B) ", "C) ", "D) " biçiminde başlasın. Seçenekleri asla yan yana, aynı satırda veya tablo içinde verme.
+4. Her sorunun altına "Cevap: &lt;harf&gt;" yaz. Tek doğru cevap kullan.
+5. Her sorunun altına "Puan: 10" yaz. Puan sadece tam sayı olsun.
+6. Her sorunun altına TEK SATIRLIK "Açıklama: ..." yaz. Açıklamayı alt satıra bölme; kaynak atfını aynı satırda [1] gibi belirt.
+7. Soru metnini tek satırda yaz; alt satıra bölme.
+8. Soruların arasına bir boş satır koy.
+9. Markdown kullanma: **, ##, -, •, tablo ve kod bloğu yok.
+10. Ters bölü (\) kullanma; "1\." değil "1." yaz.
+11. Noktalama işaretinden önce boşluk bırakma.
+12. Yalnızca kaynaklardaki bilgileri kullan; kaynakta olmayan bilgi uydurma.
+
+İsteğe bağlı olarak en üste şu iki satırı ekle:
+Başlık: &lt;kısa test başlığı&gt;
+Açıklama: &lt;tek satırlık test açıklaması&gt;
+
+ŞABLON:
+1. &lt;soru metni&gt;
+A) &lt;seçenek&gt;
+B) &lt;seçenek&gt;
+C) &lt;seçenek&gt;
+D) &lt;seçenek&gt;
+Cevap: &lt;A/B/C/D&gt;
+Puan: 10
+Açıklama: &lt;kısa açıklama&gt;
+
+2. &lt;soru metni&gt;
+A) &lt;seçenek&gt;
+B) &lt;seçenek&gt;
+C) &lt;seçenek&gt;
+D) &lt;seçenek&gt;
+Cevap: &lt;A/B/C/D&gt;
+Puan: 10
+Açıklama: &lt;kısa açıklama&gt;
+
+Şimdi &lt;konu&gt; hakkında &lt;N&gt; soru üret.</pre>
+
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close>Kapat</button>
+        <button class="primary-btn" type="button" id="copyPromptBtn">Promptu kopyala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kurulum -->
+  <div class="modal hidden" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="setupTitle">Google bağlantısı kurulumu</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-lead">Bu adımlar <strong>bir kez</strong> yapılır. Formlar kendi Google hesabında oluşur; test içeriği yalnızca Google Forms'a gönderilir.</p>
+
+      <ol class="steps">
+        <li>
+          <div><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a>'da yeni bir proje oluştur.</div>
+        </li>
+        <li>
+          <div>
+            Şu iki API'yi etkinleştir:
+            <a href="https://console.cloud.google.com/apis/library/forms.googleapis.com" target="_blank" rel="noopener">Google Forms API</a> ve
+            <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>.
+          </div>
+        </li>
+        <li>
+          <div>
+            <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth consent screen</a>'i doldur
+            (External seç, uygulama adı yeterli; test kullanıcısı olarak kendi e-postanı ekle).
+          </div>
+        </li>
+        <li>
+          <div>
+            <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> →
+            <em>Create credentials</em> → <em>OAuth client ID</em> → uygulama türü <strong>Desktop app</strong> → JSON'u indir.
+          </div>
+        </li>
+        <li>
+          <div>İndirdiğin JSON dosyasını aşağıya yükle.</div>
+        </li>
+      </ol>
+
+      <label class="dropzone" id="dropzone" for="credFile">
+        <input type="file" id="credFile" accept=".json,application/json">
+        <span class="drop-icon">↑</span>
+        <span class="drop-title"><strong>credentials.json</strong> dosyasını seç</span>
+        <span class="drop-sub">veya buraya sürükle bırak</span>
+      </label>
+      <div id="setupStatus" class="setup-status hidden"></div>
+
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close>Sonra</button>
+        <button class="primary-btn" type="button" id="setupConnect" disabled>Google'a bağlan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sonuç -->
+  <div class="modal hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card result-card">
+      <div class="result-icon" aria-hidden="true">✓</div>
+      <h2 id="resultTitle">Form hazır</h2>
+      <p class="modal-lead">Quiz modu, cevap anahtarı ve puanlar ayarlandı. Linki paylaşabilirsin.</p>
+
+      <div class="link-box">
+        <label for="responderLink">Doldurma linki</label>
+        <div class="link-row">
+          <input type="text" id="responderLink" readonly>
+          <button class="ghost-btn small" type="button" data-copy="responderLink">Kopyala</button>
+        </div>
+      </div>
+      <div class="link-box">
+        <label for="editLink">Düzenleme linki</label>
+        <div class="link-row">
+          <input type="text" id="editLink" readonly>
+          <button class="ghost-btn small" type="button" data-copy="editLink">Kopyala</button>
+        </div>
+      </div>
+
+      <div id="resultWarning" class="alert warn hidden"></div>
+
+      <div class="modal-actions">
+        <a class="ghost-btn" id="openEdit" href="#" target="_blank" rel="noopener">Formu düzenle</a>
+        <a class="primary-btn" id="openForm" href="#" target="_blank" rel="noopener">Formu aç</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formlarım -->
+  <div class="modal hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="historyTitle">Formlarım</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-lead">Bu uygulamayla oluşturduğun formlar. Öğrenci yanıtlarını ve puanları buradan indirebilirsin.</p>
+      <div id="historyList" class="history-list"></div>
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" data-close>Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ayarlar -->
+  <div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Ayarlar</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Kapat">✕</button>
+      </div>
+      <h4>Yapay zekâ ile düzenleme (isteğe bağlı)</h4>
+      <p class="modal-lead">
+        Çok dağınık metinleri Claude ile standart biçime çevirmek için bir Anthropic API anahtarı gir.
+        Anahtar yalnızca bu bilgisayarda saklanır; metin düzenleme sırasında Anthropic'e gönderilir.
+        Anahtar almak için: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.
+      </p>
+      <label class="field">
+        <span>Anthropic API anahtarı</span>
+        <input type="password" id="aiKeyInput" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      </label>
+      <div id="aiKeyStatus" class="setup-status"></div>
+      <div class="modal-actions">
+        <button class="ghost-btn" type="button" id="aiKeyClear">Anahtarı sil</button>
+        <button class="primary-btn" type="button" id="aiKeySave">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script>
+window.FORMER_SAMPLE = "Başlık: 6. Sınıf Türkçe - 1. Dönem Tekrar Testi\nAçıklama: Bu test, 1. dönem konularını tekrar etmek için hazırlanmıştır. Her soru 10 puandır.\n\n1. \"Kitap\" sözcüğünün çoğul biçimi hangisidir?\nA) Kitapçı\nB) Kitaplar\nC) Kitabım\nD) Kitapta\nCevap: B\nAçıklama: \"-lar / -ler\" eki çoğul anlamı katar.\n\n2. Aşağıdaki cümlelerin hangisinde yazım yanlışı vardır?\nA) Bugün hava çok güzel.\nB) Yarın okula gideceğim.\nC) Herşey yolunda gidiyor.\nD) Kitabı masaya bıraktım.\nCevap: C\nAçıklama: \"Herşey\" değil, \"her şey\" yazılır.\n\n3. \"Çocuk, parkta top oynuyor.\" cümlesinde yüklem hangisidir?\nA) Çocuk\nB) Parkta\nC) Top\nD) Oynuyor\nCevap: D\n\n4. Aşağıdaki sözcüklerden hangisi özel isimdir?\nA) Şehir\nB) Ankara\nC) Okul\nD) Öğrenci\nCevap: B\nPuan: 15\n\n5. Aşağıdakilerden hangileri noktalama işaretidir?\nA) Virgül\nB) Kitap\nC) Nokta\nD) Kalem\nCevap: A, C\nPuan: 15\nAçıklama: Virgül ve nokta noktalama işaretidir; kitap ve kalem birer varlık adıdır.\n\n6. \"Sevinçli\" sözcüğünün eş anlamlısı hangisidir?\nA) Üzgün\nB) Neşeli\nC) Kızgın\nD) Yorgun\nCevap: B\n";
+</script>
+<script>
+/*
+ * parser.py'nin JavaScript karşılığı (mobil / Google Apps Script sürümü).
+ * Hem tarayıcıda hem Apps Script sunucusunda çalışır; Apps Script'e özgü API kullanmaz.
+ * Davranış parser.py ile aynı olmalı: tests/fixtures/parser_cases.json ikisini birden sınar.
+ */
+
+var FormerParser = (function () {
+  "use strict";
+
+  var MAX_QUESTIONS = 200;
+  var DEFAULT_POINTS = 10;
+
+  // Python'un IGNORECASE'i i/ı/İ/I harflerini birbirine eşit sayar; JS saymaz.
+  function ci(source) {
+    return new RegExp(source.replace(/[iı]/g, "[iIıİ]"), "iu");
+  }
+  function ciGlobal(source) {
+    return new RegExp(source.replace(/[iı]/g, "[iIıİ]"), "giu");
+  }
+
+  var ANSWER_WORDS = "(?:doğru\\s*)?(?:cevap|yanıt|cevab)\\s*[:\\-]";
+  var POINT_WORDS = "(?:puan|puanı|puan\\s*değeri)\\s*[:\\-]";
+  var EXPLANATION_WORDS = "(?:açıklama|çözüm|geri\\s*bildirim)\\s*[:\\-]";
+
+  var QUESTION_RE = ci("^\\s*(?:soru\\s*)?(\\d{1,3})\\s*(?:[.):]|-\\s)\\s*(.*)$");
+  var OPTION_RE = /^\s*[(\[]?([A-Za-z])\s*(?:[)\].:]\s*|[-–]\s+)(.+)$/u;
+  var ANSWER_RE = ci("^\\s*(?:doğru\\s*)?(?:cevap|yanıt|cevab)\\s*[:\\-]\\s*(.+)$");
+  var POINTS_RE = ci("^\\s*(?:puan|puanı|puan\\s*değeri)\\s*[:\\-]\\s*(\\d+(?:[.,]\\d+)?)\\s*$");
+  var EXPLANATION_RE = ci("^\\s*(?:açıklama|çözüm|geri\\s*bildirim)\\s*[:\\-]\\s*(.*)$");
+  var TITLE_RE = ci("^\\s*(?:başlık|test|sınav|konu)\\s*[:\\-]\\s*(.+)$");
+  var INLINE_FIELD_SPLIT_RE = ci(
+    "\\s+(?=" + ANSWER_WORDS + "|" + POINT_WORDS + "|" + EXPLANATION_WORDS + ")"
+  );
+  var INLINE_OPTION_RE = /(?:^|\s)([A-Ha-h])\s*[)\].:]\s*/gu;
+  var ESCAPED_PUNCT_RE = /\\([.)\-:])/g;
+  var FIELD_BOUNDARY_RE = ciGlobal("\\s+(?=(?:başlık|açıklama|cevap|yanıt|puan|çözüm)\\s*[:\\-])");
+  var QUESTION_BOUNDARY_RE = /\s+(?=\d{1,3}\s*[.)]\s+)/gu;
+  var OPTION_BOUNDARY_RE = /\s+(?=[A-Ha-h]\s*[)\].:]\s+)/gu;
+  var ANSWER_MARKER_RE = ciGlobal(ANSWER_WORDS);
+
+  // Cevap satırı: parser.py'deki _ANSWER_* regex'lerinin birebir karşılığı.
+  var LETTER = "[\\p{L}\\p{Nl}\\p{No}]"; // Python: [^\W\d_]
+  var WORD = "[\\p{L}\\p{N}_]"; // Python: \w
+  var SEP_WORDS = "(?:[vV][eE](?:[yY][aA])?|[iİI][lL][eE]|[aA][nN][dD]|[oO][rR])";
+  var ANSWER_KEY_RE = new RegExp(
+    "(?:[(\\[]([A-Za-z])[)\\]]|([A-Za-z])(?!" + LETTER + ")([).\\]]?))(?:\\s+[şŞ][ıI][kK]" + WORD + "*)?",
+    "yu"
+  );
+  var ANSWER_SEP_RE = new RegExp("\\s*[,;/&+|]\\s*|\\s+" + SEP_WORDS + "\\s+", "yu");
+  var ANSWER_LOOSE_SEP_RE = /\s*[-–]\s*|\s+/uy;
+  var ANSWER_LABEL_SEP_RE = new RegExp(
+    "(?:[^,;]*?(?:[,;]|\\s" + SEP_WORDS + "\\s)\\s*|\\s+)(?=[(\\[]?[A-Za-z][)\\].](?:\\s|$))",
+    "yu"
+  );
+  var ANSWER_PREFIX_RE = ci("^(?:şıkkı|seçenek|option)\\s*[:\\-]?\\s*");
+  var TRUE_WORDS = ["dogru", "true"];
+  var FALSE_WORDS = ["yanlis", "false"];
+
+  function ParseError(errors) {
+    this.name = "ParseError";
+    this.errors = errors.slice();
+    this.message = this.errors.join(" ");
+  }
+  ParseError.prototype = Object.create(Error.prototype);
+  ParseError.prototype.constructor = ParseError;
+
+  function strip(value) {
+    return String(value).trim();
+  }
+
+  function splitLines(text) {
+    return String(text).replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+  }
+
+  function charLength(value) {
+    return Array.from(value).length;
+  }
+
+  function fold(value) {
+    return String(value).toLowerCase();
+  }
+
+  function cleanLine(raw) {
+    var line = String(raw).replace(/\ufeff/g, "").replace(/\u00a0/g, " ").replace(/\u200b/g, "");
+    line = line.split("**").join("").split("__").join("").split("`").join("");
+    line = line.replace(ESCAPED_PUNCT_RE, "$1");
+    line = line.replace(/[ \t]+/g, " ").trim();
+    line = line.replace(/\s+([,.;:!?])/gu, "$1");
+    line = line.replace(/^(?:[>•\-–]\s*)+/u, "");
+    return line.trim();
+  }
+
+  function stickyMatch(regex, value, pos) {
+    regex.lastIndex = pos;
+    return regex.exec(value);
+  }
+
+  function scanAnswerKeys(value) {
+    value = strip(value).replace(ANSWER_PREFIX_RE, "");
+    var keys = [];
+    var pos = 0;
+    var end = 0;
+    var match;
+    while ((match = stickyMatch(ANSWER_KEY_RE, value, pos))) {
+      var key = (match[1] || match[2]).toUpperCase();
+      if (keys.indexOf(key) === -1) keys.push(key);
+      pos = end = match.index + match[0].length;
+      var separator = stickyMatch(ANSWER_SEP_RE, value, pos);
+      if (!separator && match[2] && !match[3]) {
+        separator = stickyMatch(ANSWER_LOOSE_SEP_RE, value, pos);
+      } else if (!separator) {
+        separator = stickyMatch(ANSWER_LABEL_SEP_RE, value, pos);
+      }
+      if (!separator) break;
+      pos = separator.index + separator[0].length;
+    }
+    return { keys: keys, whole: keys.length > 0 && end === value.length };
+  }
+
+  function answerKeys(value) {
+    return scanAnswerKeys(value).keys;
+  }
+
+  function trueFalse(answer) {
+    var word = fold(strip(answer).replace(/[.!]+$/, ""));
+    word = word.split("i̇").join("i").split("ı").join("i").split("ğ").join("g").split("ş").join("s");
+    if (TRUE_WORDS.indexOf(word) !== -1) return true;
+    if (FALSE_WORDS.indexOf(word) !== -1) return false;
+    return null;
+  }
+
+  function pointsProblem(points) {
+    if (typeof points !== "number" || !isFinite(points)) return "puan geçerli bir sayı olmalı.";
+    if (points <= 0) return "puan 0'dan büyük olmalı.";
+    if (Math.abs(points - Math.round(points)) > 1e-9) {
+      return "puan tam sayı olmalı (Google Forms ondalık puan desteklemez).";
+    }
+    return "";
+  }
+
+  function looksLikeQuestionBlock(lines, startIndex) {
+    var stop = Math.min(lines.length, startIndex + 41);
+    for (var i = startIndex + 1; i < stop; i++) {
+      var line = cleanLine(lines[i]);
+      if (!line) continue;
+      if (QUESTION_RE.test(line)) return false;
+      if (ANSWER_RE.test(line) || OPTION_RE.test(line)) return true;
+    }
+    return false;
+  }
+
+  function explodeBlobLines(text) {
+    var exploded = [];
+    splitLines(text).forEach(function (raw) {
+      var line = strip(raw);
+      var markers = line.match(ANSWER_MARKER_RE) || [];
+      if (charLength(line) < 120 || markers.length < 2) {
+        exploded.push(raw);
+        return;
+      }
+      line = line.replace(ESCAPED_PUNCT_RE, "$1");
+      line = line.replace(FIELD_BOUNDARY_RE, "\n");
+      line = line.replace(QUESTION_BOUNDARY_RE, "\n");
+      line = line.replace(OPTION_BOUNDARY_RE, "\n");
+      line.split("\n").forEach(function (part) {
+        if (strip(part)) exploded.push(part);
+      });
+    });
+    return exploded.join("\n");
+  }
+
+  function splitInlineFields(line) {
+    return line
+      .split(INLINE_FIELD_SPLIT_RE)
+      .map(strip)
+      .filter(Boolean);
+  }
+
+  function splitInlineOptions(line) {
+    var markers = Array.from(line.matchAll(INLINE_OPTION_RE));
+    if (markers.length < 2) return null;
+
+    var keys = markers.map(function (marker) {
+      return marker[1].toUpperCase();
+    });
+    var sorted = keys.slice().sort();
+    var unique = keys.filter(function (key, index) {
+      return keys.indexOf(key) === index;
+    });
+    if (unique.length !== keys.length || sorted.join() !== keys.join()) return null;
+
+    var parts = [];
+    var prefix = strip(line.slice(0, markers[0].index));
+    if (prefix) parts.push(prefix);
+
+    for (var i = 0; i < markers.length; i++) {
+      var start = markers[i].index + markers[i][0].length;
+      var end = i + 1 < markers.length ? markers[i + 1].index : line.length;
+      var text = strip(line.slice(start, end));
+      if (!text) return null;
+      parts.push(keys[i] + ") " + text);
+    }
+    return parts;
+  }
+
+  function repairLines(text) {
+    var repaired = [];
+    explodeBlobLines(text)
+      .split("\n")
+      .forEach(function (raw) {
+        var line = cleanLine(raw);
+        if (!line) {
+          repaired.push("");
+          return;
+        }
+        splitInlineFields(line).forEach(function (piece) {
+          if ([TITLE_RE, ANSWER_RE, POINTS_RE, EXPLANATION_RE].some(function (re) { return re.test(piece); })) {
+            repaired.push(piece);
+            return;
+          }
+          var options = splitInlineOptions(piece);
+          if (options) repaired.push.apply(repaired, options);
+          else repaired.push(piece);
+        });
+      });
+    return repaired.join("\n");
+  }
+
+  function autoNumberUnnumbered(lines) {
+    var blocks = [];
+    var block = [];
+    lines.forEach(function (raw) {
+      if (cleanLine(raw)) {
+        block.push(raw);
+      } else if (block.length) {
+        blocks.push(block);
+        block = [];
+      }
+    });
+    if (block.length) blocks.push(block);
+
+    var numbered = [];
+    var counter = 0;
+    blocks.forEach(function (current) {
+      var cleaned = current.map(cleanLine);
+      var optionCount = cleaned.filter(function (line) { return OPTION_RE.test(line); }).length;
+      if (optionCount >= 2) {
+        counter += 1;
+        numbered.push(counter + ". " + cleaned[0]);
+        numbered.push.apply(numbered, current.slice(1));
+      } else {
+        numbered.push.apply(numbered, current);
+      }
+      numbered.push("");
+    });
+    return numbered;
+  }
+
+  function serialize(parsed) {
+    var blocks = [];
+    var header = [];
+    if (parsed.title && parsed.title !== "Google Form Testi") header.push("Başlık: " + parsed.title);
+    if (parsed.description) header.push("Açıklama: " + parsed.description);
+    if (header.length) blocks.push(header.join("\n"));
+
+    parsed.questions.forEach(function (question, index) {
+      var lines = [index + 1 + ". " + question.text];
+      question.options.forEach(function (option) {
+        lines.push(option.key + ") " + option.text);
+      });
+      var separator = question.kind === "text" ? " | " : ", ";
+      lines.push("Cevap: " + question.correct.join(separator));
+      lines.push("Puan: " + Math.trunc(question.points));
+      if (question.explanation) lines.push("Açıklama: " + question.explanation);
+      blocks.push(lines.join("\n"));
+    });
+    return strip(blocks.join("\n\n")) + "\n";
+  }
+
+  function makeQuestion(fields) {
+    var kind = fields.kind || "choice";
+    return {
+      text: fields.text,
+      kind: kind,
+      options: fields.options,
+      correct: fields.correct,
+      points: fields.points,
+      explanation: fields.explanation || "",
+      required: fields.required !== false,
+      multi: kind === "choice" && fields.correct.length > 1,
+      line: fields.line || 0,
+    };
+  }
+
+  function checkOptions(label, options, correct, errors) {
+    if (options.length < 2) {
+      errors.push(label + ": en az 2 seçenek gerekiyor (bulunan: " + options.length + ").");
+    }
+    var keys = options.map(function (option) { return option.key; });
+    var duplicates = keys
+      .filter(function (key, index) { return keys.indexOf(key) !== index; })
+      .filter(function (key, index, list) { return list.indexOf(key) === index; })
+      .sort();
+    if (duplicates.length) {
+      errors.push(label + ": " + duplicates.join(", ") + " seçeneği birden fazla kez yazılmış.");
+    }
+    var empty = options.filter(function (option) { return !strip(option.text); }).map(function (option) { return option.key; });
+    if (empty.length) errors.push(label + ": " + empty.join(", ") + " seçeneğinin metni boş.");
+
+    var seen = {};
+    options.forEach(function (option) {
+      var normalized = fold(strip(option.text));
+      if (!normalized) return;
+      if (Object.prototype.hasOwnProperty.call(seen, normalized)) {
+        errors.push(label + ": " + option.key + " ve " + seen[normalized] + " seçeneklerinin metni aynı.");
+      } else {
+        seen[normalized] = option.key;
+      }
+    });
+
+    var unknown = correct.filter(function (key) { return keys.indexOf(key) === -1; });
+    if (unknown.length) {
+      errors.push(
+        label + ": cevap '" + unknown.join(", ") + "' olarak verilmiş ama böyle bir seçenek yok " +
+          "(seçenekler: " + (keys.join(", ") || "yok") + ")."
+      );
+    }
+  }
+
+  function finalize(raw, defaultPoints, errors) {
+    var label = raw.number + ". soru (satır " + raw.line + ")";
+    var text = strip(raw.textLines.join(" ").replace(/\s+/gu, " "));
+    if (!text) errors.push(label + ": soru metni bulunamadı.");
+
+    var kind = "choice";
+    var options = raw.options;
+    var correct = [];
+    var answer = strip(raw.answerText);
+    var tf = !options.length && answer ? trueFalse(answer) : null;
+
+    if (tf !== null) {
+      options = [{ key: "A", text: "Doğru" }, { key: "B", text: "Yanlış" }];
+      correct = [tf ? "A" : "B"];
+    } else if (!options.length && answer && !scanAnswerKeys(answer).whole) {
+      kind = "text";
+      correct = answer.split("|").map(strip).filter(Boolean);
+    } else if (answer) {
+      correct = answerKeys(answer);
+      if (!correct.length) {
+        errors.push(
+          raw.number + ". soru (satır " + raw.answerLine + "): cevap satırından şık harfi " +
+            "okunamadı ('" + answer + "')."
+        );
+      }
+    } else {
+      errors.push(label + ": 'Cevap:' satırı yok. Doğru şık belirtilmeli.");
+    }
+
+    if (kind === "choice") checkOptions(label, options, correct, errors);
+
+    var points = raw.points === null ? defaultPoints : raw.points;
+    var problem = pointsProblem(points);
+    if (problem) errors.push(label + ": " + problem);
+
+    return makeQuestion({
+      text: text,
+      kind: kind,
+      options: options,
+      correct: correct,
+      points: points,
+      explanation: strip(raw.explanation),
+      required: raw.required,
+      line: raw.line,
+    });
+  }
+
+  function parseTest(text, defaultPoints) {
+    if (!text || !strip(text)) throw new ParseError(["Metin boş. Önce test içeriğini yapıştır."]);
+
+    defaultPoints = defaultPoints === undefined ? DEFAULT_POINTS : Number(defaultPoints);
+    if (pointsProblem(defaultPoints)) throw new ParseError(["Varsayılan puan pozitif tam sayı olmalı."]);
+
+    var errors = [];
+    var warnings = [];
+    var rawQuestions = [];
+    var current = null;
+    var title = "";
+    var descriptionParts = [];
+
+    var lines = splitLines(text);
+    var hasNumbered = lines.some(function (raw, index) {
+      return QUESTION_RE.test(cleanLine(raw)) && looksLikeQuestionBlock(lines, index);
+    });
+    if (!hasNumbered) lines = autoNumberUnnumbered(lines);
+
+    function closeCurrent() {
+      if (current) {
+        rawQuestions.push(current);
+        current = null;
+      }
+    }
+
+    lines.forEach(function (original, index) {
+      var lineno = index + 1;
+      var line = cleanLine(original);
+      if (!line) return;
+
+      var questionMatch = line.match(QUESTION_RE);
+      if (questionMatch && (current || looksLikeQuestionBlock(lines, index))) {
+        closeCurrent();
+        current = {
+          number: parseInt(questionMatch[1], 10),
+          line: lineno,
+          textLines: [strip(questionMatch[2])],
+          options: [],
+          answerText: "",
+          answerLine: 0,
+          points: null,
+          explanation: "",
+          required: true,
+          seenAnswer: false,
+        };
+        return;
+      }
+
+      if (!current) {
+        var titleMatch = line.match(TITLE_RE);
+        if (titleMatch && !title) {
+          title = strip(titleMatch[1]);
+          return;
+        }
+        var descriptionMatch = line.match(EXPLANATION_RE);
+        if (descriptionMatch) {
+          var value = strip(descriptionMatch[1]);
+          if (value) descriptionParts.push(value);
+          return;
+        }
+        if (!title) {
+          title = line;
+          return;
+        }
+        descriptionParts.push(line);
+        return;
+      }
+
+      var answerMatch = line.match(ANSWER_RE);
+      if (answerMatch) {
+        current.answerText = strip(answerMatch[1]);
+        current.answerLine = lineno;
+        current.seenAnswer = true;
+        return;
+      }
+
+      var pointsMatch = line.match(POINTS_RE);
+      if (pointsMatch) {
+        current.points = Number(pointsMatch[1].replace(",", "."));
+        return;
+      }
+
+      var explanationMatch = line.match(EXPLANATION_RE);
+      if (explanationMatch) {
+        current.explanation = strip(explanationMatch[1]);
+        return;
+      }
+
+      var optionMatch = line.match(OPTION_RE);
+      if (optionMatch) {
+        if (current.seenAnswer) {
+          warnings.push("Satır " + lineno + ": cevap satırından sonra gelen '" + line + "' seçeneği yok sayıldı.");
+          return;
+        }
+        current.options.push({ key: optionMatch[1].toUpperCase(), text: strip(optionMatch[2]) });
+        return;
+      }
+
+      if (!current.options.length && !current.seenAnswer) {
+        current.textLines.push(line);
+      } else if (current.options.length && !current.seenAnswer) {
+        var last = current.options[current.options.length - 1];
+        last.text = strip(last.text + " " + line);
+        warnings.push("Satır " + lineno + ": seçenek metninin devamı olarak eklendi.");
+      } else {
+        current.textLines.push(line);
+        warnings.push("Satır " + lineno + ": tanınmayan satır soru metnine eklendi.");
+      }
+    });
+    closeCurrent();
+
+    if (!rawQuestions.length) {
+      throw new ParseError([
+        "Hiç soru bulunamadı. Sorular '1.' veya '1)' ile başlamalı ya da " +
+          "aralarında boş satır bırakılmış numarasız bloklar halinde verilmeli; " +
+          "seçenekler 'A)', cevap ise 'Cevap: B' satırıyla belirtilmeli.",
+      ]);
+    }
+    if (rawQuestions.length > MAX_QUESTIONS) {
+      throw new ParseError(["En fazla " + MAX_QUESTIONS + " soru destekleniyor (bulunan: " + rawQuestions.length + ")."]);
+    }
+
+    var questions = rawQuestions.map(function (raw) {
+      return finalize(raw, defaultPoints, errors);
+    });
+    if (errors.length) throw new ParseError(errors);
+
+    return {
+      title: strip(title) || "Google Form Testi",
+      description: strip(descriptionParts.join("\n")),
+      questions: questions,
+      warnings: warnings,
+    };
+  }
+
+  function formatTestText(text, defaultPoints) {
+    var parsed;
+    try {
+      parsed = parseTest(text, defaultPoints);
+    } catch (firstError) {
+      if (!(firstError instanceof ParseError)) throw firstError;
+      var repaired = repairLines(text);
+      if (repaired === text) throw firstError;
+      parsed = parseTest(repaired, defaultPoints);
+    }
+    return serialize(parsed);
+  }
+
+  /** /api/parse ile aynı yanıt: gerekirse metni toparlayıp normalized_text ekler. */
+  function parseForPreview(text, defaultPoints) {
+    try {
+      return parseTest(text, defaultPoints);
+    } catch (firstError) {
+      if (!(firstError instanceof ParseError)) throw firstError;
+      var normalized;
+      var parsed;
+      try {
+        normalized = formatTestText(text, defaultPoints);
+        parsed = parseTest(normalized, defaultPoints);
+      } catch (error) {
+        if (error instanceof ParseError) throw firstError;
+        throw error;
+      }
+      if (strip(normalized) !== strip(text)) parsed.normalized_text = normalized;
+      return parsed;
+    }
+  }
+
+  function questionsFromPayload(items, defaultPoints) {
+    defaultPoints = defaultPoints === undefined ? DEFAULT_POINTS : defaultPoints;
+    if (!Array.isArray(items) || !items.length) throw new ParseError(["En az bir soru gerekiyor."]);
+    if (items.length > MAX_QUESTIONS) throw new ParseError(["En fazla " + MAX_QUESTIONS + " soru destekleniyor."]);
+
+    var errors = [];
+    var questions = [];
+
+    items.forEach(function (item, position) {
+      var index = position + 1;
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        errors.push(index + ". soru: geçersiz veri.");
+        return;
+      }
+      var text = strip(item.text == null ? "" : item.text);
+      if (!text) errors.push(index + ". soru: soru metni boş.");
+
+      var kind = item.kind === "text" ? "text" : "choice";
+      var rawCorrect = Array.isArray(item.correct) ? item.correct : [];
+      var options = [];
+      var correct = [];
+      var rawOptions = [];
+
+      if (kind === "text") {
+        rawCorrect.forEach(function (answer) {
+          var value = strip(answer);
+          if (value && correct.indexOf(value) === -1) correct.push(value);
+        });
+        correct = correct.slice(0, 20);
+        if (!correct.length) errors.push(index + ". soru: kabul edilen en az bir cevap yazılmalı.");
+      } else {
+        rawOptions = Array.isArray(item.options) ? item.options : [];
+      }
+
+      rawOptions.forEach(function (option, optionIndex) {
+        if (!option || typeof option !== "object" || Array.isArray(option)) {
+          errors.push(index + ". soru: " + (optionIndex + 1) + ". seçenek geçersiz.");
+          return;
+        }
+        var key = strip(option.key || String.fromCharCode(65 + optionIndex)).toUpperCase().slice(0, 1);
+        var optionText = strip(option.text == null ? "" : option.text);
+        if (!optionText) errors.push(index + ". soru: " + key + " seçeneğinin metni boş.");
+        options.push({ key: key, text: optionText });
+      });
+
+      if (kind === "choice") {
+        if (options.length < 2) errors.push(index + ". soru: en az 2 seçenek gerekiyor.");
+        var keys = options.map(function (option) { return option.key; });
+        var duplicates = keys
+          .filter(function (key, i) { return keys.indexOf(key) !== i; })
+          .filter(function (key, i, list) { return list.indexOf(key) === i; })
+          .sort();
+        if (duplicates.length) errors.push(index + ". soru: " + duplicates.join(", ") + " seçeneği birden fazla kez var.");
+
+        var seen = {};
+        options.forEach(function (option) {
+          var normalized = fold(strip(option.text));
+          if (!normalized) return;
+          if (Object.prototype.hasOwnProperty.call(seen, normalized)) {
+            errors.push(index + ". soru: " + option.key + " ve " + seen[normalized] + " seçeneklerinin metni aynı.");
+          } else {
+            seen[normalized] = option.key;
+          }
+        });
+
+        rawCorrect.forEach(function (key) {
+          var value = strip(key).toUpperCase().slice(0, 1);
+          if (value && keys.indexOf(value) !== -1 && correct.indexOf(value) === -1) correct.push(value);
+        });
+        if (!correct.length) errors.push(index + ". soru: doğru cevap seçilmedi.");
+      }
+
+      // Python'daki float(...) gibi: sayı, mantıksal değer ya da sayı metni kabul edilir.
+      var rawPoints = item.points === undefined ? defaultPoints : item.points;
+      var points = NaN;
+      if (typeof rawPoints === "number" || typeof rawPoints === "boolean") {
+        points = Number(rawPoints);
+      } else if (typeof rawPoints === "string" && strip(rawPoints)) {
+        points = Number(strip(rawPoints));
+      }
+      var problem = Number.isNaN(points) ? "puan sayı olmalı." : pointsProblem(points);
+      if (problem) errors.push(index + ". soru: " + problem);
+
+      questions.push(
+        makeQuestion({
+          text: text,
+          kind: kind,
+          options: options,
+          correct: correct,
+          points: points,
+          explanation: strip(item.explanation || ""),
+          required: Boolean(item.required === undefined ? true : item.required),
+        })
+      );
+    });
+
+    if (errors.length) throw new ParseError(errors);
+    return questions;
+  }
+
+  return {
+    ParseError: ParseError,
+    parseTest: parseTest,
+    parseForPreview: parseForPreview,
+    formatTestText: formatTestText,
+    questionsFromPayload: questionsFromPayload,
+    answerKeys: answerKeys,
+    MAX_QUESTIONS: MAX_QUESTIONS,
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = FormerParser;
+}
+
+</script>
+<script>
+/*
+ * Apps Script (mobil) köprüsü: arayüzün /api/... isteklerini karşılar.
+ * Ayrıştırma tarayıcıda FormerParser ile yapılır; Google işlemleri
+ * google.script.run ile Code.js'teki sunucu fonksiyonlarına gider.
+ * app.js'ten önce yüklenir; ApiError app.js'te tanımlıdır ve çağrı anında hazırdır.
+ */
+window.FORMER_PLATFORM = "appsscript";
+
+(function () {
+  "use strict";
+
+  function readPoints(value) {
+    var number = Number(value === undefined ? 10 : value);
+    return isFinite(number) ? number : 10;
+  }
+
+  function parseBody(options) {
+    try {
+      return JSON.parse((options && options.body) || "{}") || {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function callServer(name, argument) {
+    return new Promise(function (resolve, reject) {
+      google.script.run
+        .withSuccessHandler(function (result) {
+          if (result && result.ok === false) {
+            reject(new ApiError(result.error || "İşlem başarısız.", result.status || 400, result));
+          } else {
+            resolve(result);
+          }
+        })
+        .withFailureHandler(function (error) {
+          reject(new ApiError((error && error.message) || String(error), 500, {}));
+        })[name](argument);
+    });
+  }
+
+  function parseFailure(message, error) {
+    if (error instanceof FormerParser.ParseError) {
+      return new ApiError(message, 400, { error: message, errors: error.errors, ai_available: false });
+    }
+    return error;
+  }
+
+  window.formerApi = async function (path, options) {
+    var method = ((options && options.method) || "GET").toUpperCase();
+    var body = parseBody(options);
+
+    if (method === "GET" && path === "/api/status") {
+      return {
+        has_credentials: true,
+        authorized: true,
+        auth_pending: false,
+        auth_error: "",
+        can_read_responses: true,
+        ai_available: false,
+      };
+    }
+    if (method === "GET" && path === "/api/sample") {
+      return { text: window.FORMER_SAMPLE || "" };
+    }
+    if (method === "POST" && path === "/api/parse") {
+      try {
+        return FormerParser.parseForPreview(String(body.text || ""), readPoints(body.default_points));
+      } catch (error) {
+        throw parseFailure("Test ayrıştırılamadı.", error);
+      }
+    }
+    if (method === "POST" && path === "/api/format") {
+      try {
+        return { text: FormerParser.formatTestText(String(body.text || ""), readPoints(body.default_points)) };
+      } catch (error) {
+        throw parseFailure("Metin biçimlendirilemedi.", error);
+      }
+    }
+    if (method === "POST" && path === "/api/create") return callServer("createQuiz", body);
+    if (method === "GET" && path === "/api/history") return callServer("getHistory");
+    if (method === "POST" && path === "/api/history/remove") return callServer("removeHistory", body.form_id);
+
+    var responses = /^\/api\/responses\/([A-Za-z0-9_-]+)$/.exec(path);
+    if (method === "GET" && responses) return callServer("getResultsSheet", responses[1]);
+
+    throw new ApiError("Bu özellik mobil sürümde yok.", 404, {});
+  };
+})();
+
+</script>
+<script>
+"use strict";
+
+// Aynı arayüz iki yerde çalışır: yerel Flask uygulaması (tarayıcı ya da Windows
+// penceresi) ve Google Apps Script mobil web uygulaması. Apps Script'te
+// window.formerApi, /api/... isteklerini sunucu fonksiyonlarına yönlendirir.
+const IS_APPS_SCRIPT = window.FORMER_PLATFORM === "appsscript";
+const DRAFT_KEY = "former-taslak-v1";
+
+const state = {
+  title: "",
+  description: "",
+  questions: [],
+  defaultPoints: 10,
+  hasCredentials: false,
+  authorized: false,
+  authPending: false,
+  aiAvailable: false,
+  canReadResponses: false,
+  warnings: [],
+};
+
+/* ---------------- yardımcılar ---------------- */
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[char]));
+}
+
+class ApiError extends Error {
+  constructor(message, status, data) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.data = data || {};
+  }
+}
+
+async function api(path, options = {}) {
+  if (window.formerApi) return window.formerApi(path, options);
+
+  const response = await fetch(path, {
+    headers: options.body ? { "Content-Type": "application/json" } : {},
+    ...options,
+  });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (error) {
+    data = {};
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      data.error || `İstek başarısız (${response.status}).`,
+      response.status,
+      data
+    );
+  }
+  return data;
+}
+
+function setBusy(button, busy, label = "İşleniyor…") {
+  if (!button) return;
+  if (busy) {
+    if (!button.dataset.originalHtml) {
+      button.dataset.originalHtml = button.innerHTML;
+    }
+    button.disabled = true;
+    button.innerHTML = `<span class="spinner"></span>${escapeHtml(label)}`;
+  } else {
+    button.disabled = false;
+    if (button.dataset.originalHtml) {
+      button.innerHTML = button.dataset.originalHtml;
+      delete button.dataset.originalHtml;
+    }
+  }
+}
+
+function toast(message, type = "info", duration = 4200, action = null) {
+  const container = $("#toasts");
+  if (!container) return;
+
+  const element = document.createElement("div");
+  element.className = `toast ${type}`;
+  element.textContent = message;
+
+  const dismiss = () => {
+    element.classList.add("leaving");
+    setTimeout(() => element.remove(), 220);
+  };
+
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toast-action";
+    button.textContent = action.label;
+    button.addEventListener("click", () => {
+      action.onClick();
+      dismiss();
+    });
+    element.appendChild(button);
+  }
+
+  container.appendChild(element);
+  setTimeout(dismiss, duration);
+}
+
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+
+  if (id === "setupModal") {
+    $("#setupConnect").disabled = !state.hasCredentials;
+    const status = $("#setupStatus");
+    if (state.hasCredentials && !status.textContent) {
+      setSetupStatus("credentials.json hazır. Google hesabını bağlayabilirsin.", "ok");
+    }
+  } else if (id === "historyModal") {
+    loadHistory();
+  } else if (id === "settingsModal") {
+    renderSettings();
+  }
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.add("hidden");
+  if ($$(".modal:not(.hidden)").length === 0) {
+    document.body.style.overflow = "";
+  }
+}
+
+function formatNumber(value) {
+  const number = Number(value) || 0;
+  return Number.isInteger(number) ? String(number) : number.toFixed(1);
+}
+
+function autoSize(textarea) {
+  textarea.style.height = "auto";
+  textarea.style.height = `${Math.min(textarea.scrollHeight + 2, 200)}px`;
+}
+
+/* ---------------- Google bağlantısı ---------------- */
+
+async function refreshStatus() {
+  try {
+    const status = await api("/api/status");
+    state.hasCredentials = Boolean(status.has_credentials);
+    state.authorized = Boolean(status.authorized);
+    state.authPending = Boolean(status.auth_pending);
+    state.aiAvailable = Boolean(status.ai_available);
+    state.canReadResponses = Boolean(status.can_read_responses);
+    renderAuth();
+    renderAiButton();
+    return status;
+  } catch (error) {
+    toast("Sunucuya ulaşılamadı. Uygulama çalışıyor mu?", "error", 8000);
+    renderAuth();
+    return null;
+  }
+}
+
+function renderAuth() {
+  const chip = $("#authBtn");
+  const label = $("#authLabel");
+  if (!chip || !label) return;
+
+  chip.classList.toggle("ok", state.authorized);
+
+  if (state.authPending) {
+    label.textContent = "Onay bekleniyor…";
+    chip.title = "Tarayıcıda açılan Google sekmesinde işlemi tamamla.";
+  } else if (state.authorized) {
+    label.textContent = "Google bağlı";
+    chip.title = "Google hesabı bağlı. Yeniden yetkilendirmek için tıkla.";
+  } else if (state.hasCredentials) {
+    label.textContent = "Google'a bağlan";
+    chip.title = "Google onay akışını başlat";
+  } else {
+    label.textContent = "Kurulumu başlat";
+    chip.title = "Google Cloud kurulum adımlarını aç";
+  }
+}
+
+function onAuthClick() {
+  if (state.authPending) {
+    toast("Google onayı bekleniyor. Tarayıcıda açılan sekmeyi tamamla.", "info");
+    return;
+  }
+  if (state.authorized) {
+    const confirmed = window.confirm(
+      "Google bağlantısını yeniden kurmak ister misin? Tarayıcıda onay sekmesi açılacak."
+    );
+    if (confirmed) startAuth();
+    return;
+  }
+
+  if (!state.hasCredentials) {
+    openModal("setupModal");
+    return;
+  }
+  startAuth();
+}
+
+/**
+ * Google onayını başlatır; sunucu onay sekmesini sistem tarayıcısında açar.
+ * Onay arka planda beklenir, sonuç /api/status ile izlenir.
+ * Bağlantı kurulursa true döner.
+ */
+async function startAuth({ scopes = [] } = {}) {
+  try {
+    await api("/api/auth/start", { method: "POST", body: JSON.stringify({ scopes }) });
+  } catch (error) {
+    if (error.status !== 409) {
+      toast(error.message, "error", 8000);
+      return false;
+    }
+  }
+
+  state.authPending = true;
+  renderAuth();
+  toast("Google onay ekranı tarayıcıda açıldı. İşlemi orada tamamla.", "info", 7000);
+
+  const deadline = Date.now() + 200_000;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const status = await refreshStatus();
+    if (!status || status.auth_pending) continue;
+
+    if (status.auth_error) {
+      toast(status.auth_error, "error", 10000);
+      return false;
+    }
+    if (status.authorized) {
+      closeModal("setupModal");
+      toast("Google hesabı bağlandı ✓", "ok");
+      return true;
+    }
+    break;
+  }
+
+  state.authPending = false;
+  renderAuth();
+  toast("Bağlantı tamamlanmadı. Tekrar deneyebilirsin.", "warn");
+  return false;
+}
+
+/* ---------------- ayrıştırma ---------------- */
+
+function readDefaultPoints() {
+  const value = Number($("#defaultPoints").value);
+  return Number.isFinite(value) && value > 0 ? Math.round(value) : 10;
+}
+
+function normalizeQuestion(question) {
+  const options = (question.options || []).map((option, index) => ({
+    key: option.key || String.fromCharCode(65 + index),
+    text: option.text || "",
+  }));
+  const correct = Array.from(new Set(question.correct || []));
+  const kind = question.kind === "text" ? "text" : "choice";
+  return {
+    kind,
+    text: question.text || "",
+    options: kind === "text" ? [] : options,
+    correct,
+    points: Number(question.points) || state.defaultPoints,
+    explanation: question.explanation || "",
+    required: question.required !== false,
+    multi: kind === "choice" && correct.length > 1,
+  };
+}
+
+function showParseErrors(errors, { offerAi = false } = {}) {
+  const box = $("#parseErrors");
+  const aiHint = offerAi && state.aiAvailable
+    ? `<p class="ai-hint">Metin çok dağınıksa <button class="link-btn" type="button" data-ai-format>yapay zekâ ile düzenlemeyi dene</button>.</p>`
+    : "";
+  box.innerHTML = `<strong>Test ayrıştırılamadı</strong><ul>${errors
+    .map((error) => `<li>${escapeHtml(error)}</li>`)
+    .join("")}</ul>${aiHint}`;
+  box.classList.remove("hidden");
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function parseText() {
+  const raw = $("#raw").value;
+  $("#parseErrors").classList.add("hidden");
+
+  if (!raw.trim()) {
+    toast("Önce test metnini yapıştır.", "warn");
+    $("#raw").focus();
+    return;
+  }
+
+  const button = $("#parseBtn");
+  const defaultPoints = readDefaultPoints();
+  setBusy(button, true, "Ayrıştırılıyor…");
+
+  try {
+    const data = await api("/api/parse", {
+      method: "POST",
+      body: JSON.stringify({ text: raw, default_points: defaultPoints }),
+    });
+
+    state.defaultPoints = defaultPoints;
+    state.title = data.title || "Google Form Testi";
+    state.description = data.description || "";
+    state.questions = (data.questions || []).map(normalizeQuestion);
+    state.warnings = data.warnings || [];
+
+    if (data.normalized_text) {
+      $("#raw").value = data.normalized_text;
+    }
+
+    renderPreview();
+    toast(
+      data.normalized_text
+        ? `Metin otomatik düzeltildi. ${state.questions.length} soru ayrıştırıldı.`
+        : `${state.questions.length} soru ayrıştırıldı.`,
+      "ok"
+    );
+
+    if (window.matchMedia("(max-width: 1040px)").matches) {
+      $(".preview-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  } catch (error) {
+    const errors = error.data?.errors?.length ? error.data.errors : [error.message];
+    showParseErrors(errors, { offerAi: true });
+    toast("Ayrıştırma başarısız. Hataları kontrol et.", "error");
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+async function formatText() {
+  const raw = $("#raw").value;
+  $("#parseErrors").classList.add("hidden");
+
+  if (!raw.trim()) {
+    toast("Önce test metnini yapıştır.", "warn");
+    $("#raw").focus();
+    return;
+  }
+
+  const button = $("#formatTextBtn");
+  setBusy(button, true, "Formatlanıyor…");
+
+  try {
+    const data = await api("/api/format", {
+      method: "POST",
+      body: JSON.stringify({ text: raw, default_points: readDefaultPoints() }),
+    });
+    $("#raw").value = data.text;
+    toast("Metin standart biçime getirildi.", "ok");
+    await parseText();
+  } catch (error) {
+    const errors = error.data?.errors?.length ? error.data.errors : [error.message];
+    showParseErrors(errors, { offerAi: true });
+    toast("Metin otomatik biçimlendirilemedi. Hataları kontrol et.", "error");
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+async function aiFormatText() {
+  const raw = $("#raw").value;
+  if (!raw.trim()) {
+    toast("Önce test metnini yapıştır.", "warn");
+    return;
+  }
+  if (!state.aiAvailable) {
+    openModal("settingsModal");
+    return;
+  }
+
+  const button = $("#aiFormatBtn");
+  setBusy(button, true, "Yapay zekâ düzenliyor…");
+  $("#parseErrors").classList.add("hidden");
+
+  try {
+    const data = await api("/api/ai-format", {
+      method: "POST",
+      body: JSON.stringify({ text: raw, default_points: readDefaultPoints() }),
+    });
+    $("#raw").value = data.text;
+    toast("Metin yapay zekâ ile düzenlendi. Cevapları kontrol etmeyi unutma.", "ok", 6000);
+    await parseText();
+  } catch (error) {
+    if (error.data?.text) {
+      // Çıktı geldi ama ayrıştırıcıdan geçmedi: metni göster, hataları listele.
+      $("#raw").value = error.data.text;
+    }
+    const errors = error.data?.errors?.length ? error.data.errors : [error.message];
+    showParseErrors(errors);
+    toast(error.message || "Yapay zekâ ile düzenlenemedi.", "error", 8000);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+function renderAiButton() {
+  $("#aiFormatBtn")?.classList.toggle("hidden", !state.aiAvailable);
+}
+
+async function importFile(file) {
+  if (!file) return;
+  const name = file.name.toLowerCase();
+  if (!name.endsWith(".docx") && !name.endsWith(".txt")) {
+    toast("Yalnızca Word (.docx) ve metin (.txt) dosyaları açılabilir.", "warn", 7000);
+    return;
+  }
+
+  const button = $("#importBtn");
+  setBusy(button, true, "Açılıyor…");
+
+  try {
+    let data;
+    if (IS_APPS_SCRIPT) {
+      // Mobil sürümde dosya sunucuya gitmez; .txt tarayıcıda okunur.
+      if (!name.endsWith(".txt")) throw new Error("Mobil sürüm yalnızca .txt açar. Word metnini kopyalayıp yapıştırabilirsin.");
+      const bytes = await file.arrayBuffer();
+      let text;
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        text = new TextDecoder("windows-1254").decode(bytes);
+      }
+      data = { text: text.replace(/^﻿/, ""), warnings: [] };
+    } else {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/import", { method: "POST", body: formData });
+      data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Dosya açılamadı.");
+    }
+
+    $("#raw").value = data.text;
+    (data.warnings || []).forEach((warning) => toast(warning, "warn", 9000));
+    toast(`${file.name} içe aktarıldı.`, "ok");
+    await parseText();
+  } catch (error) {
+    toast(error.message, "error", 8000);
+  } finally {
+    setBusy(button, false);
+    $("#importFile").value = "";
+  }
+}
+
+/* ---------------- önizleme ---------------- */
+
+function renderPreview() {
+  $("#formTitle").value = state.title;
+  $("#formDesc").value = state.description;
+  $("#emptyState").classList.add("hidden");
+  $("#preview").classList.remove("hidden");
+  $("#previewErrors").classList.add("hidden");
+  renderWarnings();
+  renderQuestions();
+  updateTotals();
+}
+
+function renderWarnings() {
+  const box = $("#warnings");
+  if (!state.warnings.length) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = `<strong>Notlar</strong><ul>${state.warnings
+    .map((warning) => `<li>${escapeHtml(warning)}</li>`)
+    .join("")}</ul>`;
+  box.classList.remove("hidden");
+}
+
+function questionCard(question, index) {
+  const multi = Boolean(question.multi);
+  const isLast = index === state.questions.length - 1;
+
+  const options = question.options
+    .map(
+      (option, optionIndex) => `
+      <div class="opt ${question.correct.includes(option.key) ? "is-correct" : ""}" data-j="${optionIndex}">
+        <input class="opt-mark" type="${multi ? "checkbox" : "radio"}" name="correct-${index}"
+          ${question.correct.includes(option.key) ? "checked" : ""}
+          aria-label="${escapeHtml(option.key)} seçeneğini doğru olarak işaretle">
+        <span class="opt-key">${escapeHtml(option.key)}</span>
+        <input class="opt-text" type="text" value="${escapeHtml(option.text)}"
+          placeholder="Seçenek metni" aria-label="${escapeHtml(option.key)} seçeneği">
+        <button class="icon-btn opt-del" type="button" data-act="del-option"
+          title="Seçeneği sil" aria-label="Seçeneği sil"
+          ${question.options.length <= 2 ? "disabled" : ""}>✕</button>
+      </div>`
+    )
+    .join("");
+
+  const isText = question.kind === "text";
+  const kindLabel = isText ? "Kısa cevap" : multi ? "Birden fazla doğru" : "Tek doğru";
+  const body = isText
+    ? `<label class="answers">
+        <span>Kabul edilen cevaplar <small>(birden fazlaysa | ile ayır)</small></span>
+        <input class="q-answers" type="text" value="${escapeHtml(question.correct.join(" | "))}"
+          placeholder="ör. Ankara | ankara" aria-label="${index + 1}. soru kabul edilen cevaplar">
+      </label>`
+    : `<div class="opt-list">${options}</div>`;
+  const choiceTools = isText
+    ? ""
+    : `<button class="link-btn" type="button" data-act="add-option">+ Seçenek</button>
+        <button class="link-btn" type="button" data-act="toggle-multi">
+          ${multi ? "Tek doğruya çevir" : "Birden fazla doğru"}
+        </button>`;
+
+  return `
+    <article class="q-card" data-i="${index}">
+      <div class="q-top">
+        <span class="q-num">${index + 1}</span>
+        <span class="q-kind">${kindLabel}</span>
+        <div class="q-tools">
+          <button class="icon-btn" type="button" data-act="up" title="Yukarı taşı"
+            aria-label="Soruyu yukarı taşı" ${index === 0 ? "disabled" : ""}>↑</button>
+          <button class="icon-btn" type="button" data-act="down" title="Aşağı taşı"
+            aria-label="Soruyu aşağı taşı" ${isLast ? "disabled" : ""}>↓</button>
+          <button class="icon-btn danger" type="button" data-act="delete"
+            title="Soruyu sil" aria-label="Soruyu sil">Sil</button>
+        </div>
+      </div>
+
+      <textarea class="q-text" rows="2" placeholder="Soru metni"
+        aria-label="${index + 1}. soru metni">${escapeHtml(question.text)}</textarea>
+
+      ${body}
+
+      <div class="q-foot">
+        ${choiceTools}
+        <button class="link-btn" type="button" data-act="toggle-kind">
+          ${isText ? "Çoktan seçmeliye çevir" : "Kısa cevaba çevir"}
+        </button>
+        <label class="pts">Puan
+          <input class="q-points" type="number" min="1" step="1" value="${escapeHtml(question.points)}">
+        </label>
+        <label class="req">
+          <input class="q-req" type="checkbox" ${question.required ? "checked" : ""}>
+          Zorunlu
+        </label>
+      </div>
+
+      <input class="q-expl" type="text" value="${escapeHtml(question.explanation)}"
+        placeholder="Açıklama (opsiyonel) — doğru/yanlış geri bildirimi">
+    </article>`;
+}
+
+function renderQuestions() {
+  const container = $("#questions");
+  const cards = state.questions.map(questionCard).join("");
+  const empty = state.questions.length
+    ? ""
+    : `<p class="q-empty">Soru kalmadı. Aşağıdan yeni soru ekleyebilirsin.</p>`;
+
+  container.innerHTML = `${cards}${empty}
+    <button class="add-question" type="button" data-act="add-question">+ Soru ekle</button>`;
+
+  $$(".q-text", container).forEach(autoSize);
+  saveDraftSoon();
+}
+
+function updateTotals() {
+  const totals = $("#totals");
+  if (!totals) return;
+  if (!state.questions.length) {
+    totals.textContent = "";
+    return;
+  }
+  const total = state.questions.reduce((sum, question) => sum + (Number(question.points) || 0), 0);
+  totals.innerHTML = `<strong>${state.questions.length}</strong> soru · <strong>${formatNumber(total)}</strong> puan`;
+}
+
+function findContext(target) {
+  const card = target.closest(".q-card");
+  if (!card) return null;
+  const index = Number(card.dataset.i);
+  const question = state.questions[index];
+  if (!question) return null;
+  return { card, index, question };
+}
+
+function optionIndex(target) {
+  const row = target.closest(".opt");
+  return row ? Number(row.dataset.j) : -1;
+}
+
+/* ---------------- soru düzenleme ---------------- */
+
+function onQuestionInput(event) {
+  const context = findContext(event.target);
+  if (!context) return;
+  const { question } = context;
+  const target = event.target;
+
+  if (target.classList.contains("q-text")) {
+    question.text = target.value;
+    autoSize(target);
+  } else if (target.classList.contains("opt-text")) {
+    const index = optionIndex(target);
+    if (question.options[index]) question.options[index].text = target.value;
+  } else if (target.classList.contains("q-points")) {
+    question.points = Number(target.value);
+    updateTotals();
+  } else if (target.classList.contains("q-expl")) {
+    question.explanation = target.value;
+  } else if (target.classList.contains("q-answers")) {
+    question.correct = target.value
+      .split("|")
+      .map((answer) => answer.trim())
+      .filter(Boolean);
+  }
+  saveDraftSoon();
+}
+
+function onQuestionChange(event) {
+  const context = findContext(event.target);
+  if (!context) return;
+  const { card, question } = context;
+  const target = event.target;
+
+  if (target.classList.contains("opt-mark")) {
+    const index = optionIndex(target);
+    const key = question.options[index]?.key;
+    if (!key) return;
+
+    if (question.multi) {
+      if (target.checked) {
+        if (!question.correct.includes(key)) question.correct.push(key);
+      } else {
+        question.correct = question.correct.filter((item) => item !== key);
+      }
+    } else {
+      question.correct = [key];
+    }
+
+    $$(".opt", card).forEach((row) => {
+      const rowKey = question.options[Number(row.dataset.j)]?.key;
+      row.classList.toggle("is-correct", question.correct.includes(rowKey));
+    });
+  } else if (target.classList.contains("q-req")) {
+    question.required = target.checked;
+  }
+  saveDraftSoon();
+}
+
+function onQuestionClick(event) {
+  const actionButton = event.target.closest("[data-act]");
+  if (!actionButton) return;
+
+  const action = actionButton.dataset.act;
+  if (action === "add-question") {
+    addQuestion();
+    return;
+  }
+
+  const context = findContext(actionButton);
+  if (!context) return;
+  const { index } = context;
+
+  if (action === "add-option") {
+    addOption(index);
+  } else if (action === "del-option") {
+    deleteOption(index, optionIndex(actionButton));
+  } else if (action === "toggle-multi") {
+    toggleMulti(index);
+  } else if (action === "toggle-kind") {
+    toggleKind(index);
+  } else if (action === "delete") {
+    deleteQuestion(index);
+  } else if (action === "up") {
+    moveQuestion(index, -1);
+  } else if (action === "down") {
+    moveQuestion(index, 1);
+  }
+}
+
+function addQuestion() {
+  state.questions.push({
+    kind: "choice",
+    text: "",
+    options: [
+      { key: "A", text: "" },
+      { key: "B", text: "" },
+      { key: "C", text: "" },
+      { key: "D", text: "" },
+    ],
+    correct: [],
+    points: readDefaultPoints(),
+    explanation: "",
+    required: true,
+    multi: false,
+  });
+  renderQuestions();
+  updateTotals();
+
+  const cards = $$(".q-card");
+  const last = cards[cards.length - 1];
+  if (last) {
+    last.scrollIntoView({ behavior: "smooth", block: "center" });
+    $(".q-text", last)?.focus();
+  }
+}
+
+function addOption(index) {
+  const question = state.questions[index];
+  if (!question) return;
+  if (question.options.length >= 26) {
+    toast("Bir soruya en fazla 26 seçenek eklenebilir.", "warn");
+    return;
+  }
+  question.options.push({
+    key: String.fromCharCode(65 + question.options.length),
+    text: "",
+  });
+  renderQuestions();
+
+  const card = $(`.q-card[data-i="${index}"]`);
+  const inputs = $$(".opt-text", card);
+  inputs[inputs.length - 1]?.focus();
+}
+
+function deleteOption(index, optionIdx) {
+  const question = state.questions[index];
+  if (!question || optionIdx < 0) return;
+  if (question.options.length <= 2) {
+    toast("En az 2 seçenek kalmalı.", "warn");
+    return;
+  }
+
+  const oldKeys = question.options.map((option) => option.key);
+  const correctOldIndexes = new Set(question.correct.map((key) => oldKeys.indexOf(key)));
+
+  question.options.splice(optionIdx, 1);
+
+  const nextCorrect = [];
+  question.options.forEach((option, newIndex) => {
+    const oldIndex = newIndex >= optionIdx ? newIndex + 1 : newIndex;
+    if (correctOldIndexes.has(oldIndex)) {
+      nextCorrect.push(String.fromCharCode(65 + newIndex));
+    }
+  });
+  question.options.forEach((option, newIndex) => {
+    option.key = String.fromCharCode(65 + newIndex);
+  });
+  question.correct = nextCorrect;
+
+  renderQuestions();
+}
+
+function toggleMulti(index) {
+  const question = state.questions[index];
+  if (!question) return;
+  question.multi = !question.multi;
+  if (!question.multi && question.correct.length > 1) {
+    question.correct = [question.correct[0]];
+  }
+  renderQuestions();
+}
+
+function toggleKind(index) {
+  const question = state.questions[index];
+  if (!question) return;
+
+  if (question.kind === "text") {
+    question.kind = "choice";
+    question.options = ["A", "B", "C", "D"].map((key) => ({ key, text: "" }));
+    question.correct = [];
+  } else {
+    // Doğru seçeneklerin metni kısa cevapta kabul edilen cevap olur.
+    question.correct = question.options
+      .filter((option) => question.correct.includes(option.key) && option.text.trim())
+      .map((option) => option.text.trim());
+    question.kind = "text";
+    question.options = [];
+  }
+  question.multi = false;
+  renderQuestions();
+  saveDraftSoon();
+}
+
+// window.confirm Apps Script'in iç çerçevesinde çalışmadığı için silme geri alınabilir.
+function deleteQuestion(index) {
+  const [removed] = state.questions.splice(index, 1);
+  if (!removed) return;
+  renderQuestions();
+  updateTotals();
+  saveDraftSoon();
+
+  toast(`${index + 1}. soru silindi.`, "info", 7000, {
+    label: "Geri al",
+    onClick: () => {
+      state.questions.splice(Math.min(index, state.questions.length), 0, removed);
+      renderQuestions();
+      updateTotals();
+      saveDraftSoon();
+    },
+  });
+}
+
+function moveQuestion(index, delta) {
+  const target = index + delta;
+  if (target < 0 || target >= state.questions.length) return;
+  const list = state.questions;
+  [list[index], list[target]] = [list[target], list[index]];
+  renderQuestions();
+  saveDraftSoon();
+}
+
+/* ---------------- form oluşturma ---------------- */
+
+function validateForm() {
+  const errors = [];
+  if (!state.questions.length) {
+    errors.push("En az bir soru gerekiyor.");
+  }
+
+  state.questions.forEach((question, index) => {
+    const label = `${index + 1}. soru`;
+    if (!question.text.trim()) errors.push(`${label}: soru metni boş.`);
+
+    const points = Number(question.points);
+    if (!Number.isInteger(points) || points <= 0) {
+      errors.push(`${label}: puan pozitif tam sayı olmalı.`);
+    }
+
+    if (question.kind === "text") {
+      if (!question.correct.length) errors.push(`${label}: kabul edilen en az bir cevap yazılmalı.`);
+      return;
+    }
+
+    if (question.options.length < 2) errors.push(`${label}: en az 2 seçenek gerekiyor.`);
+
+    const seenOptions = new Map();
+    question.options.forEach((option) => {
+      const text = option.text.trim();
+      if (!text) {
+        errors.push(`${label}: ${option.key} seçeneğinin metni boş.`);
+        return;
+      }
+      const normalized = text.toLocaleLowerCase("tr");
+      if (seenOptions.has(normalized)) {
+        errors.push(
+          `${label}: ${option.key} ve ${seenOptions.get(normalized)} seçeneklerinin metni aynı.`
+        );
+      } else {
+        seenOptions.set(normalized, option.key);
+      }
+    });
+
+    if (!question.correct.length) errors.push(`${label}: doğru cevap seçilmedi.`);
+  });
+
+  return errors;
+}
+
+function showPreviewErrors(errors) {
+  const box = $("#previewErrors");
+  box.innerHTML = `<strong>Düzeltilmesi gerekenler</strong><ul>${errors
+    .map((error) => `<li>${escapeHtml(error)}</li>`)
+    .join("")}</ul>`;
+  box.classList.remove("hidden");
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function createForm() {
+  const errors = validateForm();
+  if (errors.length) {
+    showPreviewErrors(errors);
+    toast("Form oluşturmadan önce hataları düzelt.", "error");
+    return;
+  }
+  $("#previewErrors").classList.add("hidden");
+
+  const button = $("#createBtn");
+  setBusy(button, true, "Form oluşturuluyor…");
+
+  try {
+    const result = await api("/api/create", {
+      method: "POST",
+      body: JSON.stringify({
+        title: $("#formTitle").value.trim() || "Google Form Testi",
+        description: $("#formDesc").value.trim(),
+        default_points: readDefaultPoints(),
+        public_link: $("#publicLink").checked,
+        shuffle_options: $("#shuffleOptions").checked,
+        questions: state.questions.map((question) => ({
+          kind: question.kind,
+          text: question.text.trim(),
+          options: question.options.map((option) => ({
+            key: option.key,
+            text: option.text.trim(),
+          })),
+          correct: question.correct,
+          points: Number(question.points),
+          explanation: question.explanation.trim(),
+          required: question.required,
+        })),
+      }),
+    });
+    showResult(result);
+  } catch (error) {
+    if (error.status === 401) {
+      state.authorized = false;
+      renderAuth();
+      toast(error.message, "error", 9000);
+      if (state.hasCredentials) {
+        if (await startAuth()) createForm();
+      } else {
+        openModal("setupModal");
+      }
+    } else if (error.data?.errors?.length) {
+      showPreviewErrors(error.data.errors);
+      toast(error.message || "Sorular geçersiz.", "error");
+    } else if (error.data?.edit_uri) {
+      toast(`${error.message} Formu elle düzenleyebilirsin: ${error.data.edit_uri}`, "error", 18000);
+    } else {
+      toast(error.message || "Form oluşturulamadı.", "error", 9000);
+    }
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+function showResult(result) {
+  $("#responderLink").value = result.responder_uri || "";
+  $("#editLink").value = result.edit_uri || "";
+  $("#openForm").href = result.responder_uri || "#";
+  $("#openEdit").href = result.edit_uri || "#";
+
+  const warning = $("#resultWarning");
+  if (result.warning) {
+    warning.textContent = result.warning;
+    warning.classList.remove("hidden");
+  } else {
+    warning.textContent = "";
+    warning.classList.add("hidden");
+  }
+
+  openModal("resultModal");
+}
+
+/* ---------------- geçmiş ve sonuçlar ---------------- */
+
+function formatDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+}
+
+async function loadHistory() {
+  const list = $("#historyList");
+  list.innerHTML = `<p class="hint">Yükleniyor…</p>`;
+  try {
+    const data = await api("/api/history");
+    renderHistory(data.items || []);
+  } catch (error) {
+    list.innerHTML = `<p class="alert error">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function renderHistory(items) {
+  const list = $("#historyList");
+  if (!items.length) {
+    list.innerHTML = `<p class="hint">Henüz bu uygulamayla oluşturulmuş form yok.</p>`;
+    return;
+  }
+
+  list.innerHTML = items
+    .map((item) => {
+      const meta = [
+        formatDate(item.created_at),
+        `${item.question_count || 0} soru`,
+        `${formatNumber(item.total_points)} puan`,
+      ].filter(Boolean).join(" · ");
+      const resultsLabel = IS_APPS_SCRIPT ? "Sonuçlar (Sheets)" : "Sonuçlar (Excel)";
+      return `
+        <article class="history-item" data-form-id="${escapeHtml(item.form_id)}">
+          <div class="history-main">
+            <strong>${escapeHtml(item.title || "Adsız form")}</strong>
+            <span class="hint">${escapeHtml(meta)}</span>
+          </div>
+          <div class="history-actions">
+            <a class="ghost-btn small" href="${escapeHtml(item.responder_uri || "#")}" target="_blank" rel="noopener">Aç</a>
+            <a class="ghost-btn small" href="${escapeHtml(item.edit_uri || "#")}" target="_blank" rel="noopener">Düzenle</a>
+            <button class="ghost-btn small" type="button" data-history="results">${resultsLabel}</button>
+            <button class="icon-btn danger" type="button" data-history="remove"
+              title="Listeden kaldır (form silinmez)" aria-label="Listeden kaldır">✕</button>
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
+async function onHistoryClick(event) {
+  const button = event.target.closest("[data-history]");
+  if (!button) return;
+  const item = button.closest(".history-item");
+  const formId = item?.dataset.formId;
+  if (!formId) return;
+
+  if (button.dataset.history === "remove") {
+    try {
+      await api("/api/history/remove", { method: "POST", body: JSON.stringify({ form_id: formId }) });
+      item.remove();
+      if (!$(".history-item")) renderHistory([]);
+      toast("Listeden kaldırıldı. Form Google Drive'da duruyor.", "info");
+    } catch (error) {
+      toast(error.message, "error");
+    }
+  } else if (button.dataset.history === "results") {
+    downloadResults(formId, button);
+  }
+}
+
+async function downloadResults(formId, button) {
+  setBusy(button, true, "Hazırlanıyor…");
+  try {
+    if (IS_APPS_SCRIPT) {
+      // Apps Script: yanıtlar formun bağlı olduğu Google E-Tablosu'nda toplanır.
+      // Bekleme sonrası window.open açılır pencere engelleyicisine takılır; bağlantı gösterilir.
+      const data = await api(`/api/responses/${formId}`);
+      const link = document.createElement("a");
+      link.className = "ghost-btn small";
+      link.href = data.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "E-Tabloyu aç";
+      button.replaceWith(link);
+      toast("Sonuç tablosu hazır. Açmak için “E-Tabloyu aç”a dokun.", "ok", 7000);
+      return;
+    }
+
+    const response = await fetch(`/api/responses/${encodeURIComponent(formId)}`);
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      if (data.needs_scope) {
+        toast("Sonuçları okumak için Google'dan ek izin gerekiyor.", "info", 6000);
+        if (await startAuth({ scopes: [data.needs_scope] })) downloadResults(formId, button);
+        return;
+      }
+      if (data.needs_auth) {
+        if (await startAuth()) downloadResults(formId, button);
+        return;
+      }
+      throw new Error(data.error || "Sonuçlar indirilemedi.");
+    }
+
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename\*=UTF-8''([^;]+)/);
+    const filename = match ? decodeURIComponent(match[1]) : "sonuclar.csv";
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    toast(`${filename} indirildi. Excel ile açabilirsin.`, "ok");
+  } catch (error) {
+    toast(error.message, "error", 8000);
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+/* ---------------- ayarlar ---------------- */
+
+async function renderSettings() {
+  const status = $("#aiKeyStatus");
+  try {
+    const data = await api("/api/settings");
+    status.textContent = data.ai_configured
+      ? `Yapay zekâ açık (model: ${data.ai_model}).`
+      : "Yapay zekâ kapalı. Anahtar girilmedi.";
+    status.className = `setup-status ${data.ai_configured ? "ok" : ""}`.trim();
+  } catch (error) {
+    status.textContent = error.message;
+    status.className = "setup-status error";
+  }
+}
+
+async function saveSettings(clear = false) {
+  const input = $("#aiKeyInput");
+  const key = clear ? "" : input.value.trim();
+  if (!clear && !key) {
+    toast("API anahtarını yapıştır.", "warn");
+    input.focus();
+    return;
+  }
+  try {
+    const data = await api("/api/settings", {
+      method: "POST",
+      body: JSON.stringify({ anthropic_api_key: key }),
+    });
+    input.value = "";
+    state.aiAvailable = Boolean(data.ai_configured);
+    renderAiButton();
+    renderSettings();
+    toast(clear ? "API anahtarı silindi." : "API anahtarı kaydedildi.", "ok");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+/* ---------------- taslak ---------------- */
+
+let draftTimer = 0;
+
+function saveDraftSoon() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 600);
+}
+
+function saveDraft() {
+  try {
+    const draft = {
+      raw: $("#raw").value,
+      title: $("#formTitle").value,
+      description: $("#formDesc").value,
+      defaultPoints: readDefaultPoints(),
+      questions: state.questions,
+      savedAt: Date.now(),
+    };
+    if (!draft.raw.trim() && !draft.questions.length) {
+      localStorage.removeItem(DRAFT_KEY);
+    } else {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    }
+  } catch {
+    // Depolama kapalı ya da dolu olabilir; taslak kaydı isteğe bağlı.
+  }
+}
+
+function restoreDraft() {
+  let draft;
+  try {
+    draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+  } catch {
+    return;
+  }
+  if (!draft || typeof draft !== "object") return;
+
+  $("#raw").value = typeof draft.raw === "string" ? draft.raw : "";
+  if (Array.isArray(draft.questions) && draft.questions.length) {
+    state.defaultPoints = Number(draft.defaultPoints) || 10;
+    $("#defaultPoints").value = state.defaultPoints;
+    state.title = String(draft.title || "");
+    state.description = String(draft.description || "");
+    state.questions = draft.questions.map(normalizeQuestion);
+    state.warnings = [];
+    renderPreview();
+  }
+  if (draft.raw || state.questions.length) {
+    toast("Son taslağın geri yüklendi.", "info", 6000, { label: "Temizle", onClick: clearDraft });
+  }
+}
+
+function clearDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Depolama kapalı olabilir (ör. Apps Script iç çerçevesi); ekran yine temizlenir.
+  }
+  $("#raw").value = "";
+  state.questions = [];
+  state.title = "";
+  state.description = "";
+  state.warnings = [];
+  $("#formTitle").value = "";
+  $("#formDesc").value = "";
+  $("#preview").classList.add("hidden");
+  $("#emptyState").classList.remove("hidden");
+  $("#parseErrors").classList.add("hidden");
+  updateTotals();
+  toast("Taslak temizlendi.", "info");
+}
+
+/* ---------------- kurulum / yükleme ---------------- */
+
+function setSetupStatus(message, type = "") {
+  const element = $("#setupStatus");
+  if (!element) return;
+  element.textContent = message;
+  element.className = `setup-status ${type}`.trim();
+  element.classList.toggle("hidden", !message);
+}
+
+async function uploadCredentials(file) {
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".json")) {
+    setSetupStatus("Lütfen indirdiğin JSON dosyasını seç.", "error");
+    return;
+  }
+
+  setSetupStatus("Yükleniyor…");
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const response = await fetch("/api/credentials", { method: "POST", body: formData });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || "Dosya yüklenemedi.");
+    }
+
+    state.hasCredentials = true;
+    renderAuth();
+    setSetupStatus("credentials.json kaydedildi. Şimdi Google hesabını bağlayabilirsin.", "ok");
+    $("#setupConnect").disabled = false;
+  } catch (error) {
+    setSetupStatus(error.message, "error");
+    $("#setupConnect").disabled = true;
+  }
+}
+
+async function loadSample() {
+  try {
+    const data = await api("/api/sample");
+    if (!data.text) {
+      toast("Örnek metin bulunamadı.", "error");
+      return;
+    }
+    $("#raw").value = data.text;
+    $("#raw").focus();
+    closeModal("formatModal");
+    toast("Örnek test yüklendi. Ayrıştır'a bas.", "ok");
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function copyFrom(inputId) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+
+  try {
+    await navigator.clipboard.writeText(input.value);
+    toast("Link kopyalandı.", "ok");
+  } catch (error) {
+    input.select();
+    document.execCommand("copy");
+    toast("Link kopyalandı.", "ok");
+  }
+}
+
+async function copyNotebookPrompt() {
+  const block = $("#notebookPrompt");
+  if (!block) return;
+
+  const text = block.textContent.trim();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("NotebookLM promptu kopyalandı.", "ok");
+  } catch (error) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand("copy");
+      toast("NotebookLM promptu kopyalandı.", "ok");
+    } catch (fallbackError) {
+      toast("Prompt kopyalanamadı. Metni seçip elle kopyalayabilirsin.", "error");
+    } finally {
+      area.remove();
+    }
+  }
+}
+
+/* ---------------- olaylar ---------------- */
+
+function bindEvents() {
+  $("#parseBtn").addEventListener("click", parseText);
+  $("#formatTextBtn").addEventListener("click", formatText);
+  $("#sampleBtn").addEventListener("click", loadSample);
+  $("#promptBtn").addEventListener("click", () => openModal("promptModal"));
+  $("#promptBtnHint").addEventListener("click", () => openModal("promptModal"));
+  $("#copyPromptBtn").addEventListener("click", copyNotebookPrompt);
+  $("#formatBtn").addEventListener("click", () => openModal("formatModal"));
+  $("#formatBtnHint").addEventListener("click", () => openModal("formatModal"));
+  $("#formatSampleBtn").addEventListener("click", loadSample);
+  $("#authBtn").addEventListener("click", onAuthClick);
+  $("#createBtn").addEventListener("click", createForm);
+  $("#aiFormatBtn").addEventListener("click", aiFormatText);
+  $("#historyBtn").addEventListener("click", () => openModal("historyModal"));
+  $("#historyList").addEventListener("click", onHistoryClick);
+  $("#settingsBtn").addEventListener("click", () => openModal("settingsModal"));
+  $("#aiKeySave").addEventListener("click", () => saveSettings(false));
+  $("#aiKeyClear").addEventListener("click", () => saveSettings(true));
+  $("#clearDraftBtn").addEventListener("click", clearDraft);
+  $("#importBtn").addEventListener("click", () => $("#importFile").click());
+  $("#importFile").addEventListener("change", (event) => importFile(event.target.files?.[0]));
+  $("#parseErrors").addEventListener("click", (event) => {
+    if (event.target.closest("[data-ai-format]")) aiFormatText();
+  });
+
+  $("#formTitle").addEventListener("input", (event) => {
+    state.title = event.target.value;
+    saveDraftSoon();
+  });
+  $("#formDesc").addEventListener("input", (event) => {
+    state.description = event.target.value;
+    saveDraftSoon();
+  });
+  $("#raw").addEventListener("input", saveDraftSoon);
+
+  // Word/metin dosyası doğrudan metin alanına bırakılabilir.
+  const raw = $("#raw");
+  raw.addEventListener("dragover", (event) => {
+    if (event.dataTransfer?.types?.includes("Files")) event.preventDefault();
+  });
+  raw.addEventListener("drop", (event) => {
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    event.preventDefault();
+    importFile(file);
+  });
+
+  $("#raw").addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      parseText();
+    }
+  });
+
+  $("#questions").addEventListener("input", onQuestionInput);
+  $("#questions").addEventListener("change", onQuestionChange);
+  $("#questions").addEventListener("click", onQuestionClick);
+
+  $("#credFile").addEventListener("change", (event) => {
+    uploadCredentials(event.target.files?.[0]);
+  });
+
+  const dropzone = $("#dropzone");
+  ["dragenter", "dragover"].forEach((name) => {
+    dropzone.addEventListener(name, (event) => {
+      event.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach((name) => {
+    dropzone.addEventListener(name, (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("dragover");
+    });
+  });
+  dropzone.addEventListener("drop", (event) => {
+    uploadCredentials(event.dataTransfer?.files?.[0]);
+  });
+
+  $("#setupConnect").addEventListener("click", () => {
+    if (!state.hasCredentials) {
+      toast("Önce credentials.json dosyasını yükle.", "warn");
+      return;
+    }
+    startAuth();
+  });
+
+  $$(".modal").forEach((modal) => {
+    modal.addEventListener("mousedown", (event) => {
+      if (event.target === modal) closeModal(modal.id);
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    const closeTrigger = event.target.closest("[data-close]");
+    if (closeTrigger) {
+      const modal = closeTrigger.closest(".modal");
+      if (modal) closeModal(modal.id);
+    }
+
+    const copyTrigger = event.target.closest("[data-copy]");
+    if (copyTrigger) copyFrom(copyTrigger.dataset.copy);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      const openModals = $$(".modal:not(.hidden)");
+      const last = openModals[openModals.length - 1];
+      if (last) closeModal(last.id);
+    }
+  });
+}
+
+async function init() {
+  if (IS_APPS_SCRIPT) {
+    document.body.classList.add("is-appsscript");
+    // FormApp şık sırasını karıştıramaz; Apps Script sürümü soruların sırasını karıştırır.
+    $("#shuffleLabel").textContent = "Soruları her öğrenciye karışık sırayla göster";
+    $("#importFile").accept = ".txt";
+    $("#importBtn").title = "Metin (.txt) dosyasından aktar";
+  }
+  bindEvents();
+  restoreDraft();
+  await refreshStatus();
+
+  if (new URLSearchParams(window.location.search).get("setup") === "1") {
+    openModal("setupModal");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", init);
+
+</script>
+</body>
+</html>

@@ -1174,7 +1174,11 @@ function restoreDraft() {
 }
 
 function clearDraft() {
-  localStorage.removeItem(DRAFT_KEY);
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Depolama kapalı olabilir (ör. Apps Script iç çerçevesi); ekran yine temizlenir.
+  }
   $("#raw").value = "";
   state.questions = [];
   state.title = "";

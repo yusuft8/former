@@ -47,7 +47,7 @@ Tarayıcı `http://127.0.0.1:5000` adresinde açılır. Açılmazsa terminalde y
 
 ### Verilerin yeri
 
-`credentials.json`, `token.json`, form geçmişi ve ayarlar **`%APPDATA%\Former`** klasöründe tutulur (exe ve yerel sürüm aynı klasörü kullanır). Proje klasöründe eski `credentials.json`/`token.json` varsa ilk açılışta oraya **kopyalanır**. Farklı bir klasör için `FORMER_DATA_DIR` ortam değişkenini ayarlayabilirsin.
+`credentials.json`, `token.json`, form geçmişi ve ayarlar **`%APPDATA%\Former`** klasöründe tutulur (exe ve yerel sürüm aynı klasörü kullanır). Proje klasöründe eski `credentials.json`/`token.json` varsa `baslat.bat` / `python app.py` ilk açılışta oraya **kopyalar** (exe bunu yapmaz; exe'den önce `baslat.bat`'ı bir kez çalıştır ya da JSON'u exe'de yeniden yükle). Farklı bir klasör için `FORMER_DATA_DIR` ortam değişkenini ayarlayabilirsin.
 
 > PowerShell betik çalıştırmayı engelliyorsa: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` ve `.\.venv\Scripts\python.exe app.py` komutlarını kullanabilirsin.
 
@@ -100,6 +100,8 @@ Yayınlama (bir kez, bilgisayardan):
 3. `mobil/dist` içindeki dosyaları aynı adlarla oluştur ve içeriklerini yapıştır: `Code.gs` (← `Code.js`), `Parser.gs` (← `Parser.js`), `Index.html`, `appsscript.json`.
 4. **Dağıt → Yeni dağıtım → Web uygulaması**. "Erişimi olan kullanıcı" olarak çalışır; formlar açan kişinin Drive'ında oluşur.
 5. Verilen web adresini telefonda aç (istersen tarayıcı menüsünden **Ana ekrana ekle**). İlk açılışta Google izin ekranı çıkar.
+
+Başka öğretmenlerin de kullanması için en sorunsuz yol: her öğretmen bu adımları **kendi hesabında** yapsın (kendi kopyası). Senin dağıtımının adresini başkalarıyla paylaşırsan, onlar "Google bu uygulamayı doğrulamadı" ekranını görür ve Google'ın doğrulanmamış uygulamalar için koyduğu kullanıcı sınırı uygulanabilir.
 
 `clasp` kullanıyorsan: `mobil/dist` içinde `clasp create --type webapp --rootDir .` ardından `clasp push` ve `clasp deploy`.
 
