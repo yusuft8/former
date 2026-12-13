@@ -1,0 +1,3008 @@
+{
+ "cases": [
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Cevapsız soru?\nA) Bir\nB) İki\n"
+   ],
+   "errors": [
+    "1. soru (satır 1): 'Cevap:' satırı yok. Doğru şık belirtilmeli."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "Başlık: Hızlı Test\n\n1. 2 + 2 kaçtır? A) 3 B) 4 C) 5 Cevap: B Puan: 5"
+   ],
+   "result": "Başlık: Hızlı Test\n\n1. 2 + 2 kaçtır?\nA) 3\nB) 4\nC) 5\nCevap: B\nPuan: 5\n"
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Başlık: Hızlı Test\n\n1. 2 + 2 kaçtır?\nA) 3\nB) 4\nC) 5\nCevap: B\nPuan: 5\n"
+   ],
+   "result": {
+    "title": "Hızlı Test",
+    "description": "",
+    "questions": [
+     {
+      "text": "2 + 2 kaçtır?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "3"
+       },
+       {
+        "key": "B",
+        "text": "4"
+       },
+       {
+        "key": "C",
+        "text": "5"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 5.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 3
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "Başlık: Ağ Testi Açıklama: Kısa açıklama. 1\\. TCP nedir? A) Bağlantılı B) Bağlantısız Cevap: A Açıklama: TCP bağlantılıdır. 2\\. UDP nedir? A) Güvenilir B) Bağlantısız Cevap: B Açıklama: UDP bağlantısızdır."
+   ],
+   "result": "Başlık: Ağ Testi\nAçıklama: Kısa açıklama.\n\n1. TCP nedir?\nA) Bağlantılı\nB) Bağlantısız\nCevap: A\nPuan: 10\nAçıklama: TCP bağlantılıdır.\n\n2. UDP nedir?\nA) Güvenilir\nB) Bağlantısız\nCevap: B\nPuan: 10\nAçıklama: UDP bağlantısızdır.\n"
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Başlık: Ağ Testi\nAçıklama: Kısa açıklama.\n\n1. TCP nedir?\nA) Bağlantılı\nB) Bağlantısız\nCevap: A\nPuan: 10\nAçıklama: TCP bağlantılıdır.\n\n2. UDP nedir?\nA) Güvenilir\nB) Bağlantısız\nCevap: B\nPuan: 10\nAçıklama: UDP bağlantısızdır.\n"
+   ],
+   "result": {
+    "title": "Ağ Testi",
+    "description": "Kısa açıklama.",
+    "questions": [
+     {
+      "text": "TCP nedir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bağlantılı"
+       },
+       {
+        "key": "B",
+        "text": "Bağlantısız"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "TCP bağlantılıdır.",
+      "required": true,
+      "multi": false,
+      "line": 4
+     },
+     {
+      "text": "UDP nedir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Güvenilir"
+       },
+       {
+        "key": "B",
+        "text": "Bağlantısız"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "UDP bağlantısızdır.",
+      "required": true,
+      "multi": false,
+      "line": 11
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "TCP nedir?\nA) Bağlantılı\nB) Bağlantısız\nCevap: A\n\nUDP nedir?\nA) Güvenilir\nB) Bağlantısız\nCevap: B\n"
+   ],
+   "result": "1. TCP nedir?\nA) Bağlantılı\nB) Bağlantısız\nCevap: A\nPuan: 10\n\n2. UDP nedir?\nA) Güvenilir\nB) Bağlantısız\nCevap: B\nPuan: 10\n"
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. TCP nedir?\nA) Bağlantılı\nB) Bağlantısız\nCevap: A\nPuan: 10\n\n2. UDP nedir?\nA) Güvenilir\nB) Bağlantısız\nCevap: B\nPuan: 10\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "TCP nedir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bağlantılı"
+       },
+       {
+        "key": "B",
+        "text": "Bağlantısız"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     },
+     {
+      "text": "UDP nedir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Güvenilir"
+       },
+       {
+        "key": "B",
+        "text": "Bağlantısız"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 7
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: B, çünkü ağaç büyür\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: B (12 x 8 = 96)\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: D (a = 3)\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "D"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: B) A vitamini\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: C. A ile başlar\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: B şıkkı\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: A ve C\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: A C\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: A-C\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: A veya C\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: B şıkkı ve D şıkkı\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "B",
+       "D"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: A + C\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: A) Bir, C) Üç\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: (A) Bir ve (C) Üç\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: B) 3, 5 ve 7\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: B) Elma, A vitamini\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: (A), (D)\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "D"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\nCevap: a/c\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: B) İki\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\n\nA) Bir\n\nB) İki\n\nCevap: B\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 2,5\n"
+   ],
+   "errors": [
+    "1. soru (satır 1): puan tam sayı olmalı (Google Forms ondalık puan desteklemez)."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "6. Sınıf Fen Testi\n\n1. Soru?\nA) Bir\nB) İki\nCevap: A\n"
+   ],
+   "result": {
+    "title": "6. Sınıf Fen Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 3
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Başlık: Deneme Testi\nAçıklama: İlk açıklama\nİkinci satır\n\n1. Soru bir?\nA) Bir\nB) İki\nC) Üç\nCevap: B\nPuan: 5\nAçıklama: Çünkü iki.\n\n2. Soru iki?\nA) X\nB) Y\nCevap: A, B\n"
+   ],
+   "result": {
+    "title": "Deneme Testi",
+    "description": "İlk açıklama\nİkinci satır",
+    "questions": [
+     {
+      "text": "Soru bir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 5.0,
+      "explanation": "Çünkü iki.",
+      "required": true,
+      "multi": false,
+      "line": 5
+     },
+     {
+      "text": "Soru iki?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "X"
+       },
+       {
+        "key": "B",
+        "text": "Y"
+       }
+      ],
+      "correct": [
+       "A",
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": true,
+      "line": 13
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 25\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 25.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "**1. Kalın soru?**\n**a)** bir\n**b)** iki\n**cevap:** b\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Kalın soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "bir"
+       },
+       {
+        "key": "B",
+        "text": "iki"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Bu soru\niki satıra yayılmış?\nA) Bir\nB) İki\nCevap: A\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Bu soru iki satıra yayılmış?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Birinci\nseçenek\nB) İkinci\nCevap: A\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Birinci seçenek"
+       },
+       {
+        "key": "B",
+        "text": "İkinci"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": [
+     "Satır 3: seçenek metninin devamı olarak eklendi."
+    ]
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Soru 1: İlk?\nA) Bir\nB. İki\n(C) Üç\nD - Dört\nCevap: C\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "İlk?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       },
+       {
+        "key": "C",
+        "text": "Üç"
+       },
+       {
+        "key": "D",
+        "text": "Dört"
+       }
+      ],
+      "correct": [
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Alıcı tarafta demultipleksleme işlemi sırasında segmentler IP katmanından alındıktan sonra ne yapılır?\nA) Segmentler parçalara bölünerek yönlendiricilere geri gönderilir.\nB) Başlık değerleri kontrol edilir ve mesaj uygun soket aracılığıyla uygulama katmanına iletilir.\nC) Bağlantı kurulumu için el sıkışma işlemi başlatılır.\nD) IP adresleri silinir ve paket doğrudan fiziksel katmana aktarılır.\nCevap: B\nPuan: 10\nAçıklama: Alıcı taraf başlık değerlerini kontrol eder [1, 2].\n\nUDP ile ilgili aşağıdaki ifadelerden hangisi doğrudur?\nA) Gönderici ve alıcı arasında el sıkışma gerçekleşir.\nB) Verilerin sırasıyla teslim edileceğini garanti eder.\nC) Bağlantısız bir protokoldür ve best-effort hizmeti sunar.\nD) Tıkanıklık kontrolü mekanizması vardır.\nCevap: C\nPuan: 10\nAçıklama: UDP bağlantısızdır [3, 4].\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Alıcı tarafta demultipleksleme işlemi sırasında segmentler IP katmanından alındıktan sonra ne yapılır?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Segmentler parçalara bölünerek yönlendiricilere geri gönderilir."
+       },
+       {
+        "key": "B",
+        "text": "Başlık değerleri kontrol edilir ve mesaj uygun soket aracılığıyla uygulama katmanına iletilir."
+       },
+       {
+        "key": "C",
+        "text": "Bağlantı kurulumu için el sıkışma işlemi başlatılır."
+       },
+       {
+        "key": "D",
+        "text": "IP adresleri silinir ve paket doğrudan fiziksel katmana aktarılır."
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "Alıcı taraf başlık değerlerini kontrol eder [1, 2].",
+      "required": true,
+      "multi": false,
+      "line": 1
+     },
+     {
+      "text": "UDP ile ilgili aşağıdaki ifadelerden hangisi doğrudur?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Gönderici ve alıcı arasında el sıkışma gerçekleşir."
+       },
+       {
+        "key": "B",
+        "text": "Verilerin sırasıyla teslim edileceğini garanti eder."
+       },
+       {
+        "key": "C",
+        "text": "Bağlantısız bir protokoldür ve best-effort hizmeti sunar."
+       },
+       {
+        "key": "D",
+        "text": "Tıkanıklık kontrolü mekanizması vardır."
+       }
+      ],
+      "correct": [
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "UDP bağlantısızdır [3, 4].",
+      "required": true,
+      "multi": false,
+      "line": 10
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Başlık: Ağ Testi\nAçıklama: Aktarım katmanı\n\nTCP nedir?\nA) Bağlantılı\nB) Bağlantısız\nCevap: A\n"
+   ],
+   "result": {
+    "title": "Ağ Testi",
+    "description": "Aktarım katmanı",
+    "questions": [
+     {
+      "text": "TCP nedir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bağlantılı"
+       },
+       {
+        "key": "B",
+        "text": "Bağlantısız"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 4
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: D\n"
+   ],
+   "errors": [
+    "1. soru (satır 1): cevap 'D' olarak verilmiş ama böyle bir seçenek yok (seçenekler: A, B)."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nA) İki\nCevap: A\n"
+   ],
+   "errors": [
+    "1. soru (satır 1): A seçeneği birden fazla kez yazılmış."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "   \n  "
+   ],
+   "errors": [
+    "Metin boş. Önce test içeriğini yapıştır."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\n"
+   ],
+   "errors": [
+    "1. soru (satır 1): 'Cevap:' satırı yok. Doğru şık belirtilmeli."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Sadece bir başlık"
+   ],
+   "errors": [
+    "Hiç soru bulunamadı. Sorular '1.' veya '1)' ile başlamalı ya da aralarında boş satır bırakılmış numarasız bloklar halinde verilmeli; seçenekler 'A)', cevap ise 'Cevap: B' satırıyla belirtilmeli."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nCevap: A\n"
+   ],
+   "errors": [
+    "1. soru (satır 1): en az 2 seçenek gerekiyor (bulunan: 1)."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: İki\n"
+   ],
+   "errors": [
+    "1. soru (satır 4): cevap satırından şık harfi okunamadı ('İki')."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 0\n"
+   ],
+   "errors": [
+    "1. soru (satır 1): puan 0'dan büyük olmalı."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "Soru?",
+      "options": [],
+      "correct": [
+       "A"
+      ]
+     }
+    ]
+   ],
+   "errors": [
+    "1. soru: en az 2 seçenek gerekiyor.",
+    "1. soru: doğru cevap seçilmedi."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "Soru?",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": []
+     }
+    ]
+   ],
+   "errors": [
+    "1. soru: doğru cevap seçilmedi."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "Başkent?",
+      "kind": "text",
+      "correct": [
+       " Ankara ",
+       "",
+       "Ankara"
+      ],
+      "points": 5
+     }
+    ]
+   ],
+   "result": [
+    {
+     "text": "Başkent?",
+     "kind": "text",
+     "options": [],
+     "correct": [
+      "Ankara"
+     ],
+     "points": 5.0,
+     "explanation": "",
+     "required": true,
+     "multi": false,
+     "line": 0
+    }
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "Başkent?",
+      "kind": "text",
+      "correct": [
+       "  "
+      ]
+     }
+    ]
+   ],
+   "errors": [
+    "1. soru: kabul edilen en az bir cevap yazılmalı."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "Soru?",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "D"
+      ]
+     }
+    ]
+   ],
+   "errors": [
+    "1. soru: doğru cevap seçilmedi."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "Soru?",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 12,
+      "explanation": "Neden olmasın",
+      "required": false
+     }
+    ]
+   ],
+   "result": [
+    {
+     "text": "Soru?",
+     "kind": "choice",
+     "options": [
+      {
+       "key": "A",
+       "text": "Bir"
+      },
+      {
+       "key": "B",
+       "text": "İki"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "points": 12.0,
+     "explanation": "Neden olmasın",
+     "required": false,
+     "multi": false,
+     "line": 0
+    }
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nCevap: B\n"
+   ],
+   "errors": [
+    "1. soru (satır 1): en az 2 seçenek gerekiyor (bulunan: 0).",
+    "1. soru (satır 1): cevap 'B' olarak verilmiş ama böyle bir seçenek yok (seçenekler: yok)."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. 2 + 2 kaçtır?\nCevap: 4 | dört\n"
+   ],
+   "result": "1. 2 + 2 kaçtır?\nCevap: 4 | dört\nPuan: 10\n"
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. 2 + 2 kaçtır?\nCevap: 4 | dört\nPuan: 10\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "2 + 2 kaçtır?",
+      "kind": "text",
+      "options": [],
+      "correct": [
+       "4",
+       "dört"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Türkiye'nin başkenti?\nCevap: Ankara | ankara\nPuan: 5\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Türkiye'nin başkenti?",
+      "kind": "text",
+      "options": [],
+      "correct": [
+       "Ankara",
+       "ankara"
+      ],
+      "points": 5.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Dünya yuvarlaktır.\nCevap: Doğru\n\n2. Su 50 derecede kaynar.\nCevap: YANLIŞ\n"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Dünya yuvarlaktır.",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Doğru"
+       },
+       {
+        "key": "B",
+        "text": "Yanlış"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     },
+     {
+      "text": "Su 50 derecede kaynar.",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Doğru"
+       },
+       {
+        "key": "B",
+        "text": "Yanlış"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 4
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Başlık: 6. Sınıf Türkçe - 1. Dönem Tekrar Testi\nAçıklama: Bu test, 1. dönem konularını tekrar etmek için hazırlanmıştır. Her soru 10 puandır.\n\n1. \"Kitap\" sözcüğünün çoğul biçimi hangisidir?\nA) Kitapçı\nB) Kitaplar\nC) Kitabım\nD) Kitapta\nCevap: B\nAçıklama: \"-lar / -ler\" eki çoğul anlamı katar.\n\n2. Aşağıdaki cümlelerin hangisinde yazım yanlışı vardır?\nA) Bugün hava çok güzel.\nB) Yarın okula gideceğim.\nC) Herşey yolunda gidiyor.\nD) Kitabı masaya bıraktım.\nCevap: C\nAçıklama: \"Herşey\" değil, \"her şey\" yazılır.\n\n3. \"Çocuk, parkta top oynuyor.\" cümlesinde yüklem hangisidir?\nA) Çocuk\nB) Parkta\nC) Top\nD) Oynuyor\nCevap: D\n\n4. Aşağıdaki sözcüklerden hangisi özel isimdir?\nA) Şehir\nB) Ankara\nC) Okul\nD) Öğrenci\nCevap: B\nPuan: 15\n\n5. Aşağıdakilerden hangileri noktalama işaretidir?\nA) Virgül\nB) Kitap\nC) Nokta\nD) Kalem\nCevap: A, C\nPuan: 15\nAçıklama: Virgül ve nokta noktalama işaretidir; kitap ve kalem birer varlık adıdır.\n\n6. \"Sevinçli\" sözcüğünün eş anlamlısı hangisidir?\nA) Üzgün\nB) Neşeli\nC) Kızgın\nD) Yorgun\nCevap: B\n"
+   ],
+   "result": {
+    "title": "6. Sınıf Türkçe - 1. Dönem Tekrar Testi",
+    "description": "Bu test, 1. dönem konularını tekrar etmek için hazırlanmıştır. Her soru 10 puandır.",
+    "questions": [
+     {
+      "text": "\"Kitap\" sözcüğünün çoğul biçimi hangisidir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Kitapçı"
+       },
+       {
+        "key": "B",
+        "text": "Kitaplar"
+       },
+       {
+        "key": "C",
+        "text": "Kitabım"
+       },
+       {
+        "key": "D",
+        "text": "Kitapta"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "\"-lar / -ler\" eki çoğul anlamı katar.",
+      "required": true,
+      "multi": false,
+      "line": 4
+     },
+     {
+      "text": "Aşağıdaki cümlelerin hangisinde yazım yanlışı vardır?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bugün hava çok güzel."
+       },
+       {
+        "key": "B",
+        "text": "Yarın okula gideceğim."
+       },
+       {
+        "key": "C",
+        "text": "Herşey yolunda gidiyor."
+       },
+       {
+        "key": "D",
+        "text": "Kitabı masaya bıraktım."
+       }
+      ],
+      "correct": [
+       "C"
+      ],
+      "points": 10.0,
+      "explanation": "\"Herşey\" değil, \"her şey\" yazılır.",
+      "required": true,
+      "multi": false,
+      "line": 12
+     },
+     {
+      "text": "\"Çocuk, parkta top oynuyor.\" cümlesinde yüklem hangisidir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Çocuk"
+       },
+       {
+        "key": "B",
+        "text": "Parkta"
+       },
+       {
+        "key": "C",
+        "text": "Top"
+       },
+       {
+        "key": "D",
+        "text": "Oynuyor"
+       }
+      ],
+      "correct": [
+       "D"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 20
+     },
+     {
+      "text": "Aşağıdaki sözcüklerden hangisi özel isimdir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Şehir"
+       },
+       {
+        "key": "B",
+        "text": "Ankara"
+       },
+       {
+        "key": "C",
+        "text": "Okul"
+       },
+       {
+        "key": "D",
+        "text": "Öğrenci"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 15.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 27
+     },
+     {
+      "text": "Aşağıdakilerden hangileri noktalama işaretidir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Virgül"
+       },
+       {
+        "key": "B",
+        "text": "Kitap"
+       },
+       {
+        "key": "C",
+        "text": "Nokta"
+       },
+       {
+        "key": "D",
+        "text": "Kalem"
+       }
+      ],
+      "correct": [
+       "A",
+       "C"
+      ],
+      "points": 15.0,
+      "explanation": "Virgül ve nokta noktalama işaretidir; kitap ve kalem birer varlık adıdır.",
+      "required": true,
+      "multi": true,
+      "line": 35
+     },
+     {
+      "text": "\"Sevinçli\" sözcüğünün eş anlamlısı hangisidir?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Üzgün"
+       },
+       {
+        "key": "B",
+        "text": "Neşeli"
+       },
+       {
+        "key": "C",
+        "text": "Kızgın"
+       },
+       {
+        "key": "D",
+        "text": "Yorgun"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 44
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "BAŞLIK: Büyük Harf\nAÇIKLAMA: Üst bilgi\n\n1. Soru?\nA) Bir\nB) İki\nCEVAP: B\nPUAN: 5\nAÇIKLAMA: Çünkü."
+   ],
+   "result": {
+    "title": "Büyük Harf",
+    "description": "Üst bilgi",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 5.0,
+      "explanation": "Çünkü.",
+      "required": true,
+      "multi": false,
+      "line": 4
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nYANIT: A\nÇÖZÜM: Kısa."
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "Kısa.",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "SORU 1: İlk?\nA) Bir\nB) İki\nDoğru Cevap: A"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "İlk?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nC) Geç kalan"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": [
+     "Satır 5: cevap satırından sonra gelen 'C) Geç kalan' seçeneği yok sayıldı."
+    ]
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) bir\nCevap: A"
+   ],
+   "errors": [
+    "1. soru (satır 1): B ve A seçeneklerinin metni aynı."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: Z"
+   ],
+   "errors": [
+    "1. soru (satır 1): cevap 'Z' olarak verilmiş ama böyle bir seçenek yok (seçenekler: A, B)."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru A) Bir B) İki C) Üç Cevap: B Puan: 5"
+   ],
+   "errors": [
+    "Hiç soru bulunamadı. Sorular '1.' veya '1)' ile başlamalı ya da aralarında boş satır bırakılmış numarasız bloklar halinde verilmeli; seçenekler 'A)', cevap ise 'Cevap: B' satırıyla belirtilmeli."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "> 1. Alıntı?\n> A) Bir\n> B) İki\n> Cevap: A"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Alıntı?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Doğru mu?\nCevap: doğru.\n\n2. Yanlış mı?\nCevap: False\n\n3. Kısa?\nCevap: İstanbul"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Doğru mu?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Doğru"
+       },
+       {
+        "key": "B",
+        "text": "Yanlış"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     },
+     {
+      "text": "Yanlış mı?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Doğru"
+       },
+       {
+        "key": "B",
+        "text": "Yanlış"
+       }
+      ],
+      "correct": [
+       "B"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 4
+     },
+     {
+      "text": "Kısa?",
+      "kind": "text",
+      "options": [],
+      "correct": [
+       "İstanbul"
+      ],
+      "points": 10.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 7
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 0"
+   ],
+   "errors": [
+    "1. soru (satır 1): puan 0'dan büyük olmalı."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 3.0"
+   ],
+   "result": {
+    "title": "Google Form Testi",
+    "description": "",
+    "questions": [
+     {
+      "text": "Soru?",
+      "kind": "choice",
+      "options": [
+       {
+        "key": "A",
+        "text": "Bir"
+       },
+       {
+        "key": "B",
+        "text": "İki"
+       }
+      ],
+      "correct": [
+       "A"
+      ],
+      "points": 3.0,
+      "explanation": "",
+      "required": true,
+      "multi": false,
+      "line": 1
+     }
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "Sadece başlık var"
+   ],
+   "errors": [
+    "Hiç soru bulunamadı. Sorular '1.' veya '1)' ile başlamalı ya da aralarında boş satır bırakılmış numarasız bloklar halinde verilmeli; seçenekler 'A)', cevap ise 'Cevap: B' satırıyla belirtilmeli."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    ""
+   ],
+   "errors": [
+    "Metin boş. Önce test içeriğini yapıştır."
+   ]
+  },
+  {
+   "function": "parse_test",
+   "args": [
+    "   "
+   ],
+   "errors": [
+    "Metin boş. Önce test içeriğini yapıştır."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "BAŞLIK: Büyük Harf\nAÇIKLAMA: Üst bilgi\n\n1. Soru?\nA) Bir\nB) İki\nCEVAP: B\nPUAN: 5\nAÇIKLAMA: Çünkü."
+   ],
+   "result": "Başlık: Büyük Harf\nAçıklama: Üst bilgi\n\n1. Soru?\nA) Bir\nB) İki\nCevap: B\nPuan: 5\nAçıklama: Çünkü.\n"
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nYANIT: A\nÇÖZÜM: Kısa."
+   ],
+   "result": "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 10\nAçıklama: Kısa.\n"
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "SORU 1: İlk?\nA) Bir\nB) İki\nDoğru Cevap: A"
+   ],
+   "result": "1. İlk?\nA) Bir\nB) İki\nCevap: A\nPuan: 10\n"
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nC) Geç kalan"
+   ],
+   "result": "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 10\n"
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Soru?\nA) Bir\nB) bir\nCevap: A"
+   ],
+   "errors": [
+    "1. soru (satır 1): B ve A seçeneklerinin metni aynı."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: Z"
+   ],
+   "errors": [
+    "1. soru (satır 1): cevap 'Z' olarak verilmiş ama böyle bir seçenek yok (seçenekler: A, B)."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Soru A) Bir B) İki C) Üç Cevap: B Puan: 5"
+   ],
+   "result": "1. Soru\nA) Bir\nB) İki\nC) Üç\nCevap: B\nPuan: 5\n"
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "> 1. Alıntı?\n> A) Bir\n> B) İki\n> Cevap: A"
+   ],
+   "result": "1. Alıntı?\nA) Bir\nB) İki\nCevap: A\nPuan: 10\n"
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Doğru mu?\nCevap: doğru.\n\n2. Yanlış mı?\nCevap: False\n\n3. Kısa?\nCevap: İstanbul"
+   ],
+   "result": "1. Doğru mu?\nA) Doğru\nB) Yanlış\nCevap: A\nPuan: 10\n\n2. Yanlış mı?\nA) Doğru\nB) Yanlış\nCevap: B\nPuan: 10\n\n3. Kısa?\nCevap: İstanbul\nPuan: 10\n"
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 0"
+   ],
+   "errors": [
+    "1. soru (satır 1): puan 0'dan büyük olmalı."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 3.0"
+   ],
+   "result": "1. Soru?\nA) Bir\nB) İki\nCevap: A\nPuan: 3\n"
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "Sadece başlık var"
+   ],
+   "errors": [
+    "Hiç soru bulunamadı. Sorular '1.' veya '1)' ile başlamalı ya da aralarında boş satır bırakılmış numarasız bloklar halinde verilmeli; seçenekler 'A)', cevap ise 'Cevap: B' satırıyla belirtilmeli."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    ""
+   ],
+   "errors": [
+    "Metin boş. Önce test içeriğini yapıştır."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "   "
+   ],
+   "errors": [
+    "Metin boş. Önce test içeriğini yapıştır."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "S",
+      "options": [
+       {
+        "key": "a",
+        "text": "x"
+       },
+       {
+        "text": "y"
+       }
+      ],
+      "correct": [
+       "a",
+       "A",
+       "Z"
+      ],
+      "points": "7"
+     }
+    ],
+    10
+   ],
+   "result": [
+    {
+     "text": "S",
+     "kind": "choice",
+     "options": [
+      {
+       "key": "A",
+       "text": "x"
+      },
+      {
+       "key": "B",
+       "text": "y"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "points": 7.0,
+     "explanation": "",
+     "required": true,
+     "multi": false,
+     "line": 0
+    }
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "S",
+      "kind": "text",
+      "correct": [
+       " Ankara ",
+       "Ankara",
+       "",
+       "ankara"
+      ],
+      "points": true
+     }
+    ],
+    10
+   ],
+   "result": [
+    {
+     "text": "S",
+     "kind": "text",
+     "options": [],
+     "correct": [
+      "Ankara",
+      "ankara"
+     ],
+     "points": 1.0,
+     "explanation": "",
+     "required": true,
+     "multi": false,
+     "line": 0
+    }
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "",
+      "options": [
+       {
+        "key": "A",
+        "text": "x"
+       },
+       {
+        "key": "A",
+        "text": "X"
+       }
+      ],
+      "correct": [],
+      "points": null
+     }
+    ],
+    10
+   ],
+   "errors": [
+    "1. soru: soru metni boş.",
+    "1. soru: A seçeneği birden fazla kez var.",
+    "1. soru: A ve A seçeneklerinin metni aynı.",
+    "1. soru: doğru cevap seçilmedi.",
+    "1. soru: puan sayı olmalı."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     {
+      "text": "S",
+      "options": "yok",
+      "correct": "A",
+      "points": 2.5
+     }
+    ],
+    10
+   ],
+   "errors": [
+    "1. soru: en az 2 seçenek gerekiyor.",
+    "1. soru: doğru cevap seçilmedi.",
+    "1. soru: puan tam sayı olmalı (Google Forms ondalık puan desteklemez)."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [
+     "metin",
+     {
+      "text": "S",
+      "options": [
+       {
+        "key": "A",
+        "text": "x"
+       },
+       5
+      ],
+      "correct": [
+       "A"
+      ]
+     }
+    ],
+    10
+   ],
+   "errors": [
+    "1. soru: geçersiz veri.",
+    "2. soru: 2. seçenek geçersiz.",
+    "2. soru: en az 2 seçenek gerekiyor."
+   ]
+  },
+  {
+   "function": "questions_from_payload",
+   "args": [
+    [],
+    10
+   ],
+   "errors": [
+    "En az bir soru gerekiyor."
+   ]
+  },
+  {
+   "function": "format_test_text",
+   "args": [
+    "Başlık: 6. Sınıf Türkçe - 1. Dönem Tekrar Testi\nAçıklama: Bu test, 1. dönem konularını tekrar etmek için hazırlanmıştır. Her soru 10 puandır.\n\n1. \"Kitap\" sözcüğünün çoğul biçimi hangisidir?\nA) Kitapçı\nB) Kitaplar\nC) Kitabım\nD) Kitapta\nCevap: B\nAçıklama: \"-lar / -ler\" eki çoğul anlamı katar.\n\n2. Aşağıdaki cümlelerin hangisinde yazım yanlışı vardır?\nA) Bugün hava çok güzel.\nB) Yarın okula gideceğim.\nC) Herşey yolunda gidiyor.\nD) Kitabı masaya bıraktım.\nCevap: C\nAçıklama: \"Herşey\" değil, \"her şey\" yazılır.\n\n3. \"Çocuk, parkta top oynuyor.\" cümlesinde yüklem hangisidir?\nA) Çocuk\nB) Parkta\nC) Top\nD) Oynuyor\nCevap: D\n\n4. Aşağıdaki sözcüklerden hangisi özel isimdir?\nA) Şehir\nB) Ankara\nC) Okul\nD) Öğrenci\nCevap: B\nPuan: 15\n\n5. Aşağıdakilerden hangileri noktalama işaretidir?\nA) Virgül\nB) Kitap\nC) Nokta\nD) Kalem\nCevap: A, C\nPuan: 15\nAçıklama: Virgül ve nokta noktalama işaretidir; kitap ve kalem birer varlık adıdır.\n\n6. \"Sevinçli\" sözcüğünün eş anlamlısı hangisidir?\nA) Üzgün\nB) Neşeli\nC) Kızgın\nD) Yorgun\nCevap: B\n"
+   ],
+   "result": "Başlık: 6. Sınıf Türkçe - 1. Dönem Tekrar Testi\nAçıklama: Bu test, 1. dönem konularını tekrar etmek için hazırlanmıştır. Her soru 10 puandır.\n\n1. \"Kitap\" sözcüğünün çoğul biçimi hangisidir?\nA) Kitapçı\nB) Kitaplar\nC) Kitabım\nD) Kitapta\nCevap: B\nPuan: 10\nAçıklama: \"-lar / -ler\" eki çoğul anlamı katar.\n\n2. Aşağıdaki cümlelerin hangisinde yazım yanlışı vardır?\nA) Bugün hava çok güzel.\nB) Yarın okula gideceğim.\nC) Herşey yolunda gidiyor.\nD) Kitabı masaya bıraktım.\nCevap: C\nPuan: 10\nAçıklama: \"Herşey\" değil, \"her şey\" yazılır.\n\n3. \"Çocuk, parkta top oynuyor.\" cümlesinde yüklem hangisidir?\nA) Çocuk\nB) Parkta\nC) Top\nD) Oynuyor\nCevap: D\nPuan: 10\n\n4. Aşağıdaki sözcüklerden hangisi özel isimdir?\nA) Şehir\nB) Ankara\nC) Okul\nD) Öğrenci\nCevap: B\nPuan: 15\n\n5. Aşağıdakilerden hangileri noktalama işaretidir?\nA) Virgül\nB) Kitap\nC) Nokta\nD) Kalem\nCevap: A, C\nPuan: 15\nAçıklama: Virgül ve nokta noktalama işaretidir; kitap ve kalem birer varlık adıdır.\n\n6. \"Sevinçli\" sözcüğünün eş anlamlısı hangisidir?\nA) Üzgün\nB) Neşeli\nC) Kızgın\nD) Yorgun\nCevap: B\nPuan: 10\n"
+  }
+ ],
+ "answer_keys": [
+  {
+   "value": "B",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "b)",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B.",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "(B)",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "[B]",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "A, C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A,C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A ve C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A and C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A / C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A; C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A & C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A-C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A - C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "B'dir",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B şıkkı",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B şıkkı ve D şıkkı",
+   "keys": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "value": "B ve D şıkları",
+   "keys": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "value": "Doğru şık B",
+   "keys": []
+  },
+  {
+   "value": "şık B",
+   "keys": []
+  },
+  {
+   "value": "Seçenek: B",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "şıkkı B",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B) İki",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B) 96",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B. Herşey",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B, çünkü ağaç",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B (12 x 8 = 96)",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "D (a = 3)",
+   "keys": [
+    "D"
+   ]
+  },
+  {
+   "value": "A), C)",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A ile C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A İLE C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A veya C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A VEYA C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A,B,C,D",
+   "keys": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "value": "B seçeneği",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "A) Bir, C) Üç",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A. Bir; C. Üç",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "(A) Bir, (C) Üç",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A) Bir ve C) Üç",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "(A) (C)",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A + C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "A | C",
+   "keys": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "value": "B) 3, 5 ve 7",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B) Elma, A vitamini",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B) A vitamini",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "C. A ile başlar",
+   "keys": [
+    "C"
+   ]
+  },
+  {
+   "value": "ı",
+   "keys": []
+  },
+  {
+   "value": "Hem A hem C",
+   "keys": []
+  },
+  {
+   "value": "B ılık",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "B İyi",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "b ve ç",
+   "keys": [
+    "B"
+   ]
+  },
+  {
+   "value": "A, Ç",
+   "keys": [
+    "A"
+   ]
+  }
+ ]
+}

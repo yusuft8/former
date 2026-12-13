@@ -1033,8 +1033,16 @@ async function downloadResults(formId, button) {
   try {
     if (IS_APPS_SCRIPT) {
       // Apps Script: yanıtlar formun bağlı olduğu Google E-Tablosu'nda toplanır.
+      // Bekleme sonrası window.open açılır pencere engelleyicisine takılır; bağlantı gösterilir.
       const data = await api(`/api/responses/${formId}`);
-      window.open(data.url, "_blank", "noopener");
+      const link = document.createElement("a");
+      link.className = "ghost-btn small";
+      link.href = data.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "E-Tabloyu aç";
+      button.replaceWith(link);
+      toast("Sonuç tablosu hazır. Açmak için “E-Tabloyu aç”a dokun.", "ok", 7000);
       return;
     }
 
