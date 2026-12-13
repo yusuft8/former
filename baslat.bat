@@ -16,6 +16,9 @@ if not exist ".venv\Scripts\python.exe" (
     echo.
 )
 
+rem Yeni eklenen paketler varsa kur (hepsi kuruluysa internet gerekmez).
+".venv\Scripts\python.exe" -m pip install -q --disable-pip-version-check -r requirements.txt
+
 ".venv\Scripts\python.exe" app.py
 if errorlevel 1 goto :error
 goto :eof
