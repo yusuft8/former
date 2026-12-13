@@ -131,6 +131,33 @@ Açıklama: UDP bağlantısızdır [3, 4].
         parsed = parse_test("1. Soru?\nA) Bir\nB) İki\nCevap: B) İki\n")
         self.assertEqual(parsed.questions[0].correct, ["B"])
 
+    def test_answer_ignores_letters_in_trailing_text(self):
+        options = "1. Soru?\nA) Bir\nB) İki\nC) Üç\nD) Dört\n"
+        cases = {
+            "Cevap: B, çünkü ağaç büyür": ["B"],
+            "Cevap: B (12 x 8 = 96)": ["B"],
+            "Cevap: D (a = 3)": ["D"],
+            "Cevap: B) A vitamini": ["B"],
+            "Cevap: C. A ile başlar": ["C"],
+            "Cevap: B şıkkı": ["B"],
+            "Cevap: A ve C": ["A", "C"],
+            "Cevap: A C": ["A", "C"],
+            "Cevap: A-C": ["A", "C"],
+            "Cevap: A veya C": ["A", "C"],
+            "Cevap: B şıkkı ve D şıkkı": ["B", "D"],
+            "Cevap: A + C": ["A", "C"],
+            "Cevap: A) Bir, C) Üç": ["A", "C"],
+            "Cevap: (A) Bir ve (C) Üç": ["A", "C"],
+            "Cevap: B) 3, 5 ve 7": ["B"],
+            "Cevap: B) Elma, A vitamini": ["B"],
+            "Cevap: (A), (D)": ["A", "D"],
+            "Cevap: a/c": ["A", "C"],
+        }
+        for answer, expected in cases.items():
+            with self.subTest(answer=answer):
+                parsed = parse_test(f"{options}{answer}\n")
+                self.assertEqual(parsed.questions[0].correct, expected)
+
     def test_blank_lines_inside_question(self):
         parsed = parse_test("1. Soru?\n\nA) Bir\n\nB) İki\n\nCevap: B\n")
         self.assertEqual(parsed.questions[0].text, "Soru?")

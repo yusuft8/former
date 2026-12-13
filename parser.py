@@ -49,6 +49,15 @@ _FIELD_BOUNDARY_RE = re.compile(
 _QUESTION_BOUNDARY_RE = re.compile(r"\s+(?=\d{1,3}\s*[.)]\s+)")
 _OPTION_BOUNDARY_RE = re.compile(r"\s+(?=[A-Ha-h]\s*[)\].:]\s+)")
 _ANSWER_MARKER_RE = re.compile(r"(?:doğru\s*)?(?:cevap|yanıt|cevab)\s*[:\-]", re.IGNORECASE)
+# Şık harfi: '(B)', '[B]' ya da ardından harf gelmeyen 'B' / 'B)' / 'B.'; isteğe bağlı 'şıkkı'.
+# Türkçe harfler de harf sayılır; böylece 'ağaç' içindeki 'a' şık olarak okunmaz.
+_ANSWER_KEY_RE = re.compile(r"(?:[(\[]([A-Za-z])[)\]]|([A-Za-z])(?![^\W\d_])([).\]]?))(?i:\s+şık\w*)?")
+_ANSWER_SEP_RE = re.compile(r"\s*[,;/&+|]\s*|\s+(?:ve|veya|ile|and|or)\s+", re.IGNORECASE)
+_ANSWER_LOOSE_SEP_RE = re.compile(r"\s*[-–]\s*|\s+")
+# 'A) Bir, C) Üç': seçenek metnini atlayıp virgülden sonraki şık etiketine geçer.
+_ANSWER_LABEL_SEP_RE = re.compile(
+    r"(?:[^,;]*?(?:[,;]|\s(?i:ve|veya|ile|and|or)\s)\s*|\s+)(?=[(\[]?[A-Za-z][)\].](?:\s|$))"
+)
 
 
 class ParseError(ValueError):
@@ -135,14 +144,29 @@ def _clean_line(raw: str) -> str:
 
 
 def _answer_keys(value: str) -> list[str]:
-    """'B', 'b)', 'A, C', 'A ve C' gibi değerlerden şık harflerini çıkarır."""
+    """'B', 'b)', '(C)', 'A, C', 'A ve C' gibi değerlerden şık harflerini çıkarır.
+
+    Yalnızca satır başındaki şık listesi okunur. Arkasından gelen metindeki
+    tek harfler ('B, çünkü ağaç', 'D (a = 3)', 'B) A vitamini') şık sayılmaz.
+    """
     value = re.sub(r"^(?:şıkkı|seçenek|option)\s*[:\-]?\s*", "", value.strip(), flags=re.IGNORECASE)
-    found = re.findall(r"(?<![A-Za-z])([A-Za-z])(?![A-Za-z])", value)
     keys: list[str] = []
-    for letter in found:
-        key = letter.upper()
+    pos = 0
+    while match := _ANSWER_KEY_RE.match(value, pos):
+        key = (match.group(1) or match.group(2)).upper()
         if key not in keys:
             keys.append(key)
+        pos = match.end()
+        separator = _ANSWER_SEP_RE.match(value, pos)
+        if separator is None and match.group(2) and not match.group(3):
+            # 'A C' / 'A-C': yalın harfler boşluk ya da tireyle de ayrılabilir.
+            separator = _ANSWER_LOOSE_SEP_RE.match(value, pos)
+        elif separator is None:
+            # 'B) metin' seçenek metnidir; yalnızca arkasında yeni bir etiket varsa devam et.
+            separator = _ANSWER_LABEL_SEP_RE.match(value, pos)
+        if separator is None:
+            break
+        pos = separator.end()
     return keys
 
 
