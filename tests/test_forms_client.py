@@ -1,8 +1,12 @@
+import os
+import tempfile
 import unittest
 from unittest import mock
 
-import forms_client
-from parser import Option, Question, parse_test
+os.environ.setdefault("FORMER_DATA_DIR", tempfile.mkdtemp(prefix="former-test-"))
+
+import forms_client  # noqa: E402
+from parser import Option, Question, parse_test  # noqa: E402
 
 
 class FakeRequest:
@@ -13,10 +17,30 @@ class FakeRequest:
         return self.result
 
 
+class FakeResponses:
+    def __init__(self, pages):
+        self.pages = pages
+        self.tokens = []
+
+    def list(self, formId, pageToken=None):
+        self.tokens.append(pageToken)
+        return FakeRequest(self.pages[len(self.tokens) - 1])
+
+
 class FakeFormsMethods:
     def __init__(self):
         self.created_body = None
         self.batches = []
+        self.publish_calls = []
+        self.form_items = []
+        self.responses_pages = [{}]
+
+    def setPublishSettings(self, formId, body):
+        self.publish_calls.append({"formId": formId, "body": body})
+        return FakeRequest({})
+
+    def responses(self):
+        return self._responses
 
     def create(self, body):
         self.created_body = body
@@ -36,6 +60,8 @@ class FakeFormsMethods:
             {
                 "formId": formId,
                 "responderUri": "https://docs.google.com/forms/d/e/abc/viewform",
+                "info": {"title": "Deneme: Test/1"},
+                "items": self.form_items,
             }
         )
 
@@ -161,6 +187,55 @@ Cevap: A, C
         self.assertEqual(len(self.permissions.calls), 1)
         self.assertEqual(self.permissions.calls[0]["body"], {"type": "anyone", "role": "reader"})
 
+        self.assertFalse(question["choiceQuestion"]["shuffle"])
+        self.assertEqual(
+            self.forms_methods.publish_calls,
+            [
+                {
+                    "formId": "form-123",
+                    "body": {
+                        "publishSettings": {
+                            "publishState": {"isPublished": True, "isAcceptingResponses": True}
+                        }
+                    },
+                }
+            ],
+        )
+
+    def test_shuffle_options(self):
+        forms_client.create_quiz("Test", "", self._questions(), public_link=False, shuffle_options=True)
+        requests = self.forms_methods.batches[1]["body"]["requests"]
+        for request in requests:
+            choice = request["createItem"]["item"]["questionItem"]["question"]["choiceQuestion"]
+            self.assertTrue(choice["shuffle"])
+
+    def test_short_answer_payload(self):
+        questions = parse_test("1. Başkent?\nCevap: Ankara | ankara\nAçıklama: Başkent Ankara.\n").questions
+        forms_client.create_quiz("Test", "", questions, public_link=False)
+
+        question = self.forms_methods.batches[1]["body"]["requests"][0]["createItem"]["item"][
+            "questionItem"
+        ]["question"]
+        self.assertEqual(question["textQuestion"], {"paragraph": False})
+        self.assertNotIn("choiceQuestion", question)
+        self.assertEqual(
+            question["grading"]["correctAnswers"]["answers"], [{"value": "Ankara"}, {"value": "ankara"}]
+        )
+        # whenRight/whenWrong yalnızca çoktan seçmelide geçerli; kısa cevapta genel geri bildirim.
+        self.assertNotIn("whenRight", question["grading"])
+        self.assertIn("Başkent Ankara", question["grading"]["generalFeedback"]["text"])
+
+    def test_publish_failure_becomes_warning(self):
+        from googleapiclient.errors import HttpError
+
+        response = mock.Mock(status=400, reason="Bad Request")
+        error = HttpError(response, b'{"error": {"message": "nope"}}')
+        with mock.patch.object(self.forms_methods, "setPublishSettings", side_effect=error):
+            result = forms_client.create_quiz("Test", "", self._questions(), public_link=False)
+
+        self.assertEqual(result["form_id"], "form-123")
+        self.assertIn("Yayınla", result["warning"])
+
     def test_public_link_disabled(self):
         forms_client.create_quiz("Test", "", self._questions(), public_link=False)
         self.assertEqual(self.permissions.calls, [])
@@ -213,6 +288,127 @@ Cevap: A, C
             ],
             50,
         )
+
+
+class ExportResponsesTest(unittest.TestCase):
+    def setUp(self):
+        self.forms_methods = FakeFormsMethods()
+        self.forms_methods.form_items = [
+            {"title": "Başkent?", "questionItem": {"question": {"questionId": "q1"}}},
+            {"title": "Görsel", "imageItem": {}},
+            {"title": "Renkler?", "questionItem": {"question": {"questionId": "q2"}}},
+        ]
+        self.forms_methods._responses = FakeResponses(
+            [
+                {
+                    "responses": [
+                        {
+                            "lastSubmittedTime": "2026-12-13T10:00:00Z",
+                            "respondentEmail": "ogrenci@example.com",
+                            "totalScore": 10,
+                            "answers": {
+                                "q1": {"textAnswers": {"answers": [{"value": "=HYPERLINK(\"x\")"}]}},
+                                "q2": {"textAnswers": {"answers": [{"value": "Kırmızı"}, {"value": "Mavi"}]}},
+                            },
+                        }
+                    ],
+                    "nextPageToken": "sayfa-2",
+                },
+                {"responses": [{"lastSubmittedTime": "2026-12-14T10:00:00Z", "answers": {}}]},
+            ]
+        )
+
+        class Creds:
+            granted_scopes = [forms_client.FORMS_SCOPE, forms_client.RESPONSES_SCOPE]
+
+        self.patches = [
+            mock.patch.object(forms_client, "load_credentials", return_value=Creds()),
+            mock.patch.object(
+                forms_client, "_service", return_value=FakeFormsResource(self.forms_methods)
+            ),
+        ]
+        for patch in self.patches:
+            patch.start()
+
+    def tearDown(self):
+        for patch in self.patches:
+            patch.stop()
+
+    def test_csv_has_bom_semicolons_all_pages_and_no_formulas(self):
+        filename, data = forms_client.export_responses_csv("form-1234567890")
+
+        self.assertTrue(data.startswith("﻿".encode("utf-8")))
+        lines = data.decode("utf-8-sig").splitlines()
+        self.assertEqual(lines[0], "Gönderim zamanı;E-posta;Toplam puan;Başkent?;Renkler?")
+        self.assertEqual(len(lines), 3)
+        self.assertIn("'=HYPERLINK", lines[1])
+        self.assertIn("Kırmızı, Mavi", lines[1])
+        self.assertEqual(self.forms_methods._responses.tokens, [None, "sayfa-2"])
+        self.assertNotIn("/", filename)
+        self.assertTrue(filename.endswith("sonuçlar.csv"))
+
+    def test_missing_scope_raises_scope_error(self):
+        class Creds:
+            granted_scopes = [forms_client.FORMS_SCOPE]
+
+        with mock.patch.object(forms_client, "load_credentials", return_value=Creds()):
+            with self.assertRaises(forms_client.ScopeError) as context:
+                forms_client.export_responses_csv("form-1234567890")
+        self.assertEqual(context.exception.scope_name, "responses")
+
+    def test_invalid_form_id(self):
+        with self.assertRaises(forms_client.FormsError):
+            forms_client.export_responses_csv("../../etc")
+
+
+class TokenScopeTest(unittest.TestCase):
+    def test_saved_token_keeps_granted_scopes_and_authorize_keeps_optional_ones(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            token_file = Path(tmp) / "token.json"
+            credentials_file = Path(tmp) / "credentials.json"
+            credentials_file.write_text(
+                json.dumps({"installed": {"client_id": "id", "client_secret": "s",
+                                          "auth_uri": "https://a", "token_uri": "https://t"}}),
+                encoding="utf-8",
+            )
+            token_file.write_text(
+                json.dumps({"scopes": [forms_client.FORMS_SCOPE, forms_client.RESPONSES_SCOPE]}),
+                encoding="utf-8",
+            )
+
+            new_creds = mock.Mock()
+            new_creds.to_json.return_value = json.dumps({"token": "t", "scopes": ["istenen"]})
+            new_creds.granted_scopes = [forms_client.FORMS_SCOPE, forms_client.RESPONSES_SCOPE]
+            flow = mock.Mock()
+            flow.run_local_server.return_value = new_creds
+
+            with (
+                mock.patch.object(forms_client, "TOKEN_FILE", token_file),
+                mock.patch.object(forms_client, "CREDENTIALS_FILE", credentials_file),
+                mock.patch.object(
+                    forms_client.InstalledAppFlow, "from_client_config", return_value=flow
+                ) as from_config,
+            ):
+                forms_client.authorize()
+
+            requested = from_config.call_args.args[1]
+            self.assertIn(forms_client.RESPONSES_SCOPE, requested)
+            saved = json.loads(token_file.read_text(encoding="utf-8"))
+            self.assertEqual(
+                saved["scopes"], sorted([forms_client.FORMS_SCOPE, forms_client.RESPONSES_SCOPE])
+            )
+
+    def test_has_scope_prefers_granted_scopes(self):
+        class Creds:
+            scopes = [forms_client.FORMS_SCOPE, forms_client.DRIVE_SCOPE]
+            granted_scopes = [forms_client.FORMS_SCOPE]
+
+        self.assertFalse(forms_client.has_scope(Creds(), forms_client.DRIVE_SCOPE))
+        self.assertTrue(forms_client.has_scope(Creds(), forms_client.FORMS_SCOPE))
 
 
 class RequestValidationTest(unittest.TestCase):

@@ -164,6 +164,47 @@ Açıklama: UDP bağlantısızdır [3, 4].
         self.assertEqual(parsed.questions[0].correct, ["B"])
 
 
+class QuestionKindTest(unittest.TestCase):
+    def test_true_false_without_options(self):
+        parsed = parse_test("1. Dünya yuvarlaktır.\nCevap: Doğru\n\n2. Su 50 derecede kaynar.\nCevap: YANLIŞ\n")
+        first, second = parsed.questions
+        self.assertEqual(first.kind, "choice")
+        self.assertEqual([option.text for option in first.options], ["Doğru", "Yanlış"])
+        self.assertEqual(first.correct, ["A"])
+        self.assertEqual(second.correct, ["B"])
+
+    def test_short_answer_with_alternatives(self):
+        parsed = parse_test("1. Türkiye'nin başkenti?\nCevap: Ankara | ankara\nPuan: 5\n")
+        question = parsed.questions[0]
+        self.assertEqual(question.kind, "text")
+        self.assertEqual(question.options, [])
+        self.assertEqual(question.correct, ["Ankara", "ankara"])
+        self.assertFalse(question.multi)
+        self.assertEqual(question.to_dict()["kind"], "text")
+
+    def test_letter_answer_without_options_is_still_an_error(self):
+        # Seçenekler okunamadıysa 'Cevap: B' sessizce kısa cevaba dönmemeli.
+        with self.assertRaises(ParseError) as context:
+            parse_test("1. Soru?\nCevap: B\n")
+        self.assertTrue(any("en az 2 seçenek" in error for error in context.exception.errors))
+
+    def test_short_answer_round_trips_through_format(self):
+        formatted = format_test_text("1. 2 + 2 kaçtır?\nCevap: 4 | dört\n")
+        self.assertIn("Cevap: 4 | dört", formatted)
+        self.assertEqual(parse_test(formatted).questions[0].correct, ["4", "dört"])
+
+    def test_non_finite_points_are_rejected(self):
+        for value in (float("nan"), float("inf")):
+            with self.subTest(value=value):
+                with self.assertRaises(ParseError):
+                    parse_test("1. Soru?\nA) Bir\nB) İki\nCevap: A\n", value)
+                with self.assertRaises(ParseError) as context:
+                    questions_from_payload(
+                        [{"text": "S", "options": [{"text": "a"}, {"text": "b"}], "correct": ["A"], "points": value}]
+                    )
+                self.assertTrue(any("geçerli bir sayı" in error for error in context.exception.errors))
+
+
 class FormatTest(unittest.TestCase):
     def test_unnumbered_text_gets_numbered(self):
         text = (
@@ -304,6 +345,18 @@ class PayloadTest(unittest.TestCase):
     def test_empty_options(self):
         with self.assertRaises(ParseError):
             questions_from_payload([{"text": "Soru?", "options": [], "correct": ["A"]}])
+
+    def test_short_answer_payload(self):
+        questions = questions_from_payload(
+            [{"text": "Başkent?", "kind": "text", "correct": [" Ankara ", "", "Ankara"], "points": 5}]
+        )
+        self.assertEqual(questions[0].kind, "text")
+        self.assertEqual(questions[0].correct, ["Ankara"])
+        self.assertEqual(questions[0].options, [])
+
+        with self.assertRaises(ParseError) as context:
+            questions_from_payload([{"text": "Başkent?", "kind": "text", "correct": ["  "]}])
+        self.assertTrue(any("kabul edilen" in error for error in context.exception.errors))
 
 
 class SampleFileTest(unittest.TestCase):

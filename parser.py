@@ -20,6 +20,7 @@ Birden fazla doğru cevap için: ``Cevap: A, C``
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from typing import Iterable
@@ -49,15 +50,23 @@ _FIELD_BOUNDARY_RE = re.compile(
 _QUESTION_BOUNDARY_RE = re.compile(r"\s+(?=\d{1,3}\s*[.)]\s+)")
 _OPTION_BOUNDARY_RE = re.compile(r"\s+(?=[A-Ha-h]\s*[)\].:]\s+)")
 _ANSWER_MARKER_RE = re.compile(r"(?:doğru\s*)?(?:cevap|yanıt|cevab)\s*[:\-]", re.IGNORECASE)
+# Cevap satırı regex'leri mobil sürümdeki JavaScript karşılığıyla (mobil/parser.js)
+# birebir aynı davranmalı. Bu yüzden IGNORECASE yerine harfler açıkça yazılıyor:
+# Python ve JavaScript, I/ı/İ gibi harflerde büyük-küçük eşleştirmeyi farklı yapıyor.
+_SEP_WORDS = r"(?:[vV][eE](?:[yY][aA])?|[iİI][lL][eE]|[aA][nN][dD]|[oO][rR])"
 # Şık harfi: '(B)', '[B]' ya da ardından harf gelmeyen 'B' / 'B)' / 'B.'; isteğe bağlı 'şıkkı'.
 # Türkçe harfler de harf sayılır; böylece 'ağaç' içindeki 'a' şık olarak okunmaz.
-_ANSWER_KEY_RE = re.compile(r"(?:[(\[]([A-Za-z])[)\]]|([A-Za-z])(?![^\W\d_])([).\]]?))(?i:\s+şık\w*)?")
-_ANSWER_SEP_RE = re.compile(r"\s*[,;/&+|]\s*|\s+(?:ve|veya|ile|and|or)\s+", re.IGNORECASE)
+_ANSWER_KEY_RE = re.compile(
+    r"(?:[(\[]([A-Za-z])[)\]]|([A-Za-z])(?![^\W\d_])([).\]]?))(?:\s+[şŞ][ıI][kK]\w*)?"
+)
+_ANSWER_SEP_RE = re.compile(r"\s*[,;/&+|]\s*|\s+" + _SEP_WORDS + r"\s+")
 _ANSWER_LOOSE_SEP_RE = re.compile(r"\s*[-–]\s*|\s+")
 # 'A) Bir, C) Üç': seçenek metnini atlayıp virgülden sonraki şık etiketine geçer.
 _ANSWER_LABEL_SEP_RE = re.compile(
-    r"(?:[^,;]*?(?:[,;]|\s(?i:ve|veya|ile|and|or)\s)\s*|\s+)(?=[(\[]?[A-Za-z][)\].](?:\s|$))"
+    r"(?:[^,;]*?(?:[,;]|\s" + _SEP_WORDS + r"\s)\s*|\s+)(?=[(\[]?[A-Za-z][)\].](?:\s|$))"
 )
+_TRUE_WORDS = {"dogru", "true"}
+_FALSE_WORDS = {"yanlis", "false"}
 
 
 class ParseError(ValueError):
@@ -79,6 +88,12 @@ class Option:
 
 @dataclass
 class Question:
+    """Bir soru.
+
+    kind == "choice": correct, doğru şıkların harfleridir ('A', 'C').
+    kind == "text" (kısa cevap): options boştur; correct, kabul edilen cevap metinleridir.
+    """
+
     text: str
     options: list[Option]
     correct: list[str]
@@ -86,14 +101,16 @@ class Question:
     explanation: str = ""
     required: bool = True
     line: int = 0
+    kind: str = "choice"
 
     @property
     def multi(self) -> bool:
-        return len(self.correct) > 1
+        return self.kind == "choice" and len(self.correct) > 1
 
     def to_dict(self) -> dict:
         return {
             "text": self.text,
+            "kind": self.kind,
             "options": [option.to_dict() for option in self.options],
             "correct": list(self.correct),
             "points": self.points,
@@ -126,7 +143,8 @@ class _RawQuestion:
     line: int
     text_lines: list[str] = field(default_factory=list)
     options: list[Option] = field(default_factory=list)
-    correct: list[str] = field(default_factory=list)
+    answer_text: str = ""
+    answer_line: int = 0
     points: float | None = None
     explanation: str = ""
     required: bool = True
@@ -143,20 +161,21 @@ def _clean_line(raw: str) -> str:
     return line.strip()
 
 
-def _answer_keys(value: str) -> list[str]:
+def _scan_answer_keys(value: str) -> tuple[list[str], bool]:
     """'B', 'b)', '(C)', 'A, C', 'A ve C' gibi değerlerden şık harflerini çıkarır.
 
     Yalnızca satır başındaki şık listesi okunur. Arkasından gelen metindeki
     tek harfler ('B, çünkü ağaç', 'D (a = 3)', 'B) A vitamini') şık sayılmaz.
+    İkinci değer, satırın tamamının şık listesinden oluşup oluşmadığıdır.
     """
     value = re.sub(r"^(?:şıkkı|seçenek|option)\s*[:\-]?\s*", "", value.strip(), flags=re.IGNORECASE)
     keys: list[str] = []
-    pos = 0
+    pos = end = 0
     while match := _ANSWER_KEY_RE.match(value, pos):
         key = (match.group(1) or match.group(2)).upper()
         if key not in keys:
             keys.append(key)
-        pos = match.end()
+        pos = end = match.end()
         separator = _ANSWER_SEP_RE.match(value, pos)
         if separator is None and match.group(2) and not match.group(3):
             # 'A C' / 'A-C': yalın harfler boşluk ya da tireyle de ayrılabilir.
@@ -167,7 +186,34 @@ def _answer_keys(value: str) -> list[str]:
         if separator is None:
             break
         pos = separator.end()
-    return keys
+    return keys, bool(keys) and end == len(value)
+
+
+def _answer_keys(value: str) -> list[str]:
+    return _scan_answer_keys(value)[0]
+
+
+def _true_false(answer: str) -> bool | None:
+    """'Doğru' / 'Yanlış' cevabını True / False'a çevirir; başka bir şeyse None."""
+    word = answer.strip().rstrip(".!").casefold()
+    for source, target in (("i̇", "i"), ("ı", "i"), ("ğ", "g"), ("ş", "s")):
+        word = word.replace(source, target)
+    if word in _TRUE_WORDS:
+        return True
+    if word in _FALSE_WORDS:
+        return False
+    return None
+
+
+def _points_problem(points: float) -> str:
+    """Puan Google Forms'a uygun değilse sorunu anlatan metni, uygunsa '' döndürür."""
+    if not math.isfinite(points):
+        return "puan geçerli bir sayı olmalı."
+    if points <= 0:
+        return "puan 0'dan büyük olmalı."
+    if abs(points - round(points)) > 1e-9:
+        return "puan tam sayı olmalı (Google Forms ondalık puan desteklemez)."
+    return ""
 
 
 def _looks_like_question_block(lines: list[str], start_index: int) -> bool:
@@ -311,7 +357,8 @@ def _serialize(parsed: ParsedTest) -> str:
     for index, question in enumerate(parsed.questions, 1):
         lines = [f"{index}. {question.text}"]
         lines.extend(f"{option.key}) {option.text}" for option in question.options)
-        lines.append(f"Cevap: {', '.join(question.correct)}")
+        separator = " | " if question.kind == "text" else ", "
+        lines.append(f"Cevap: {separator.join(question.correct)}")
         lines.append(f"Puan: {int(question.points)}")
         if question.explanation:
             lines.append(f"Açıklama: {question.explanation}")
@@ -327,20 +374,66 @@ def _finalize(raw: _RawQuestion, default_points: float, errors: list[str]) -> Qu
     if not text:
         errors.append(f"{label}: soru metni bulunamadı.")
 
-    if len(raw.options) < 2:
-        errors.append(f"{label}: en az 2 seçenek gerekiyor (bulunan: {len(raw.options)}).")
+    kind = "choice"
+    options = raw.options
+    correct: list[str] = []
+    answer = raw.answer_text.strip()
+    true_false = _true_false(answer) if not options and answer else None
 
-    keys = [option.key for option in raw.options]
+    if true_false is not None:
+        # Seçeneksiz 'Cevap: Doğru' / 'Cevap: Yanlış' → Doğru/Yanlış sorusu.
+        options = [Option("A", "Doğru"), Option("B", "Yanlış")]
+        correct = ["A" if true_false else "B"]
+    elif not options and answer and not _scan_answer_keys(answer)[1]:
+        # Seçeneksiz ve şık harfi olmayan cevap → kısa cevap. 'Cevap: B' gibi
+        # yalnızca şık harfi verilmişse seçenekler okunamamıştır; hata olarak kalır.
+        kind = "text"
+        correct = [part.strip() for part in answer.split("|") if part.strip()]
+    elif answer:
+        correct = _answer_keys(answer)
+        if not correct:
+            errors.append(
+                f"{raw.number}. soru (satır {raw.answer_line}): cevap satırından şık harfi "
+                f"okunamadı ('{answer}')."
+            )
+    else:
+        errors.append(f"{label}: 'Cevap:' satırı yok. Doğru şık belirtilmeli.")
+
+    if kind == "choice":
+        _check_options(label, options, correct, errors)
+
+    points = default_points if raw.points is None else raw.points
+    problem = _points_problem(points)
+    if problem:
+        errors.append(f"{label}: {problem}")
+
+    return Question(
+        text=text,
+        options=options,
+        correct=correct,
+        points=points,
+        explanation=raw.explanation.strip(),
+        required=raw.required,
+        line=raw.line,
+        kind=kind,
+    )
+
+
+def _check_options(label: str, options: list[Option], correct: list[str], errors: list[str]) -> None:
+    if len(options) < 2:
+        errors.append(f"{label}: en az 2 seçenek gerekiyor (bulunan: {len(options)}).")
+
+    keys = [option.key for option in options]
     duplicate_keys = sorted({key for key in keys if keys.count(key) > 1})
     if duplicate_keys:
         errors.append(f"{label}: {', '.join(duplicate_keys)} seçeneği birden fazla kez yazılmış.")
 
-    empty_options = [option.key for option in raw.options if not option.text.strip()]
+    empty_options = [option.key for option in options if not option.text.strip()]
     if empty_options:
         errors.append(f"{label}: {', '.join(empty_options)} seçeneğinin metni boş.")
 
     seen_texts: dict[str, str] = {}
-    for option in raw.options:
+    for option in options:
         normalized = option.text.strip().casefold()
         if not normalized:
             continue
@@ -351,31 +444,12 @@ def _finalize(raw: _RawQuestion, default_points: float, errors: list[str]) -> Qu
         else:
             seen_texts[normalized] = option.key
 
-    if not raw.correct:
-        errors.append(f"{label}: 'Cevap:' satırı yok. Doğru şık belirtilmeli.")
-
-    unknown = [key for key in raw.correct if key not in keys]
+    unknown = [key for key in correct if key not in keys]
     if unknown:
         errors.append(
             f"{label}: cevap '{', '.join(unknown)}' olarak verilmiş ama böyle bir seçenek yok "
             f"(seçenekler: {', '.join(keys) or 'yok'})."
         )
-
-    points = default_points if raw.points is None else raw.points
-    if points <= 0:
-        errors.append(f"{label}: puan 0'dan büyük olmalı.")
-    elif abs(points - round(points)) > 1e-9:
-        errors.append(f"{label}: puan tam sayı olmalı (Google Forms ondalık puan desteklemez).")
-
-    return Question(
-        text=text,
-        options=raw.options,
-        correct=raw.correct,
-        points=points,
-        explanation=raw.explanation.strip(),
-        required=raw.required,
-        line=raw.line,
-    )
 
 
 def parse_test(text: str, default_points: float = DEFAULT_POINTS) -> ParsedTest:
@@ -384,7 +458,7 @@ def parse_test(text: str, default_points: float = DEFAULT_POINTS) -> ParsedTest:
         raise ParseError(["Metin boş. Önce test içeriğini yapıştır."])
 
     default_points = float(default_points)
-    if default_points <= 0 or abs(default_points - round(default_points)) > 1e-9:
+    if _points_problem(default_points):
         raise ParseError(["Varsayılan puan pozitif tam sayı olmalı."])
 
     errors: list[str] = []
@@ -453,13 +527,10 @@ def parse_test(text: str, default_points: float = DEFAULT_POINTS) -> ParsedTest:
 
         answer_match = _ANSWER_RE.match(line)
         if answer_match:
-            keys = _answer_keys(answer_match.group(1))
-            if not keys:
-                errors.append(
-                    f"{current.number}. soru (satır {lineno}): cevap satırından şık harfi okunamadı "
-                    f"('{answer_match.group(1).strip()}')."
-                )
-            current.correct = keys
+            # Şık mı, Doğru/Yanlış mı, kısa cevap mı olduğu seçenekler bilinince
+            # (_finalize içinde) belli olur.
+            current.answer_text = answer_match.group(1).strip()
+            current.answer_line = lineno
             current.seen_answer = True
             continue
 
@@ -563,8 +634,19 @@ def questions_from_payload(items: list[dict], default_points: float = DEFAULT_PO
         if not text:
             errors.append(f"{index}. soru: soru metni boş.")
 
-        raw_options = item.get("options") or []
+        kind = "text" if item.get("kind") == "text" else "choice"
+        raw_correct = item.get("correct") if isinstance(item.get("correct"), list) else []
         options: list[Option] = []
+
+        if kind == "text":
+            correct = list(dict.fromkeys(str(answer).strip() for answer in raw_correct))
+            correct = [answer for answer in correct if answer][:20]
+            if not correct:
+                errors.append(f"{index}. soru: kabul edilen en az bir cevap yazılmalı.")
+            raw_options = []
+        else:
+            raw_options = item.get("options") if isinstance(item.get("options"), list) else []
+
         for option_index, option in enumerate(raw_options):
             if not isinstance(option, dict):
                 errors.append(f"{index}. soru: {option_index + 1}. seçenek geçersiz.")
@@ -575,43 +657,42 @@ def questions_from_payload(items: list[dict], default_points: float = DEFAULT_PO
                 errors.append(f"{index}. soru: {key} seçeneğinin metni boş.")
             options.append(Option(key=key, text=option_text))
 
-        if len(options) < 2:
-            errors.append(f"{index}. soru: en az 2 seçenek gerekiyor.")
+        if kind == "choice":
+            if len(options) < 2:
+                errors.append(f"{index}. soru: en az 2 seçenek gerekiyor.")
 
-        keys = [option.key for option in options]
-        duplicate_keys = sorted({key for key in keys if keys.count(key) > 1})
-        if duplicate_keys:
-            errors.append(f"{index}. soru: {', '.join(duplicate_keys)} seçeneği birden fazla kez var.")
+            keys = [option.key for option in options]
+            duplicate_keys = sorted({key for key in keys if keys.count(key) > 1})
+            if duplicate_keys:
+                errors.append(f"{index}. soru: {', '.join(duplicate_keys)} seçeneği birden fazla kez var.")
 
-        seen_texts: dict[str, str] = {}
-        for option in options:
-            normalized = option.text.strip().casefold()
-            if not normalized:
-                continue
-            if normalized in seen_texts:
-                errors.append(
-                    f"{index}. soru: {option.key} ve {seen_texts[normalized]} "
-                    "seçeneklerinin metni aynı."
-                )
-            else:
-                seen_texts[normalized] = option.key
+            seen_texts: dict[str, str] = {}
+            for option in options:
+                normalized = option.text.strip().casefold()
+                if not normalized:
+                    continue
+                if normalized in seen_texts:
+                    errors.append(
+                        f"{index}. soru: {option.key} ve {seen_texts[normalized]} "
+                        "seçeneklerinin metni aynı."
+                    )
+                else:
+                    seen_texts[normalized] = option.key
 
-        correct = [str(key).strip().upper()[:1] for key in (item.get("correct") or []) if str(key).strip()]
-        correct = [key for key in dict.fromkeys(correct) if key in keys]
-        if not correct:
-            errors.append(f"{index}. soru: doğru cevap seçilmedi.")
+            correct = [str(key).strip().upper()[:1] for key in raw_correct if str(key).strip()]
+            correct = [key for key in dict.fromkeys(correct) if key in keys]
+            if not correct:
+                errors.append(f"{index}. soru: doğru cevap seçilmedi.")
 
         try:
             points = float(item.get("points", default_points))
         except (TypeError, ValueError):
-            points = 0
+            points = 0.0
             errors.append(f"{index}. soru: puan sayı olmalı.")
-        if points <= 0:
-            errors.append(f"{index}. soru: puan 0'dan büyük olmalı.")
-        elif abs(points - round(points)) > 1e-9:
-            errors.append(
-                f"{index}. soru: puan tam sayı olmalı (Google Forms ondalık puan desteklemez)."
-            )
+        else:
+            problem = _points_problem(points)
+            if problem:
+                errors.append(f"{index}. soru: {problem}")
 
         questions.append(
             Question(
@@ -621,6 +702,7 @@ def questions_from_payload(items: list[dict], default_points: float = DEFAULT_PO
                 points=points,
                 explanation=str(item.get("explanation", "") or "").strip(),
                 required=bool(item.get("required", True)),
+                kind=kind,
             )
         )
 
