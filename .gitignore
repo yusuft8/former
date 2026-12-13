@@ -13,3 +13,13 @@ client_secret*.json
 .pytest_cache/
 .idea/
 .vscode/
+
+# Exe derleme çıktıları (gömülü istemci build/ içine kopyalanır)
+build/
+dist/
+*.spec
+gomulu_istemci.json
+
+# Mobil (Apps Script) yerel ayarları
+mobil/.clasp.json
+node_modules/
